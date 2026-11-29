@@ -45,14 +45,15 @@ class WantifyPurchase extends HTMLElement {
     this.variantPending = false;
     this.busy = false;
     this.quote = null;
+    this.copy = JSON.parse(this.find('[data-i18n]').textContent);
     this.fmt = new Intl.NumberFormat(this.dataset.language, { style: 'currency', currency: this.dataset.currency });
-    this.form = this.find('form');
+    this.form = this.find('[data-purchase-form]');
     this.qty = this.find('input[type="number"]');
     this.main = this.readMain(this);
     const listen = (target, event, handler) => target.addEventListener(event, handler, { signal: this.life.signal });
     listen(this, 'change', event => {
       if (event.target.matches('[data-option]')) {
-        this.resolveVariant({ option_values: [...this.querySelectorAll('[data-option]:checked')].map(el => el.value).join(',') });
+        this.resolveVariant({ option_values: [...this.querySelectorAll('[data-option]:checked, select[data-option]')].map(el => el.value).join(',') });
         return;
       }
       if (event.target.matches('[data-offer][value="single"]')) this.qty.value = String(this.main.min);
@@ -77,6 +78,7 @@ class WantifyPurchase extends HTMLElement {
     this.resolving?.abort();
     this.checkoutRequest?.abort();
     this.stickyObserver?.disconnect();
+    cancelAnimationFrame(this.stickyFrame);
     document.body.classList.remove('wf-sticky-visible');
   }
   find(selector) { return this.querySelector(selector); }
@@ -128,7 +130,7 @@ class WantifyPurchase extends HTMLElement {
     const request = new AbortController();
     this.resolving = request;
     this.lastQuery = query;
-    this.variantPending = true; this.quote = null; this.message('Updating selection…'); this.render();
+    this.variantPending = true; this.quote = null; this.message(this.copy.resolving); this.render();
     const url = new URL(window.location.href);
     url.searchParams.delete('option_values'); url.searchParams.delete('variant');
     url.searchParams.set('section_id', this.dataset.section);
@@ -143,7 +145,7 @@ class WantifyPurchase extends HTMLElement {
       if (query.variant && variant.id !== query.variant) throw new Error();
       const focusValue = document.activeElement?.matches('[data-option]') ? document.activeElement.value : null;
       this.find('[data-options]').replaceWith(options);
-      if (focusValue) [...options.querySelectorAll('input')].find(input => input.value === focusValue)?.focus({ preventScroll: true });
+      if (focusValue) [...options.querySelectorAll('[data-option]')].find(input => input.value === focusValue)?.focus({ preventScroll: true });
       this.main = variant;
       if (!validQuantity(variant, Number(this.qty.value))) this.qty.value = String(variant.min);
       if (variant.media) this.find('wantify-gallery')?.show(variant.media);
@@ -157,9 +159,9 @@ class WantifyPurchase extends HTMLElement {
     } catch (error) {
       if (!request.signal.aborted) {
         this.variantFailed = true;
-        this.message('Could not load this selection.');
+        this.message(this.copy.load_failed);
         const retry = document.createElement('button');
-        retry.type = 'button'; retry.dataset.variantRetry = ''; retry.textContent = 'Try again';
+        retry.type = 'button'; retry.dataset.variantRetry = ''; retry.textContent = this.copy.retry;
         this.find('[data-status]').append(' ', retry);
       }
       return false;
@@ -177,36 +179,36 @@ class WantifyPurchase extends HTMLElement {
     const caps = [this.main.max, this.main.stock].filter(x => x != null);
     if (caps.length) this.qty.max = String(Math.min(...caps)); else this.qty.removeAttribute('max');
     const amount = unitPrice(merchandise, quantity) * quantity;
-    const basis = merchandise.compare * quantity;
+    const basis = Math.max(merchandise.compare, merchandise.price) * quantity;
     this.find('[data-price]').textContent = merchandise.id && quantity > 0 ? this.money(amount) : '—';
     this.priceNote('[data-compare]', basis > amount ? this.money(basis) : '');
-    this.priceNote('[data-saving]', basis > amount ? 'Save ' + Math.round((basis - amount) / basis * 100) + '%' : '');
+    this.priceNote('[data-saving]', basis > amount ? this.copy.save + ' ' + Math.round((basis - amount) / basis * 100) + '%' : '');
     for (const card of this.querySelectorAll('.wf-offer')) {
       const input = card.querySelector('[data-offer]');
       const item = this.selection(input);
       const n = input.value === 'single' ? this.main.min : item.quantity;
       const cost = unitPrice(item.merchandise, n) * n;
-      const compare = item.merchandise.compare * n;
+      const compare = Math.max(item.merchandise.compare, item.merchandise.price) * n;
       input.disabled = !validQuantity(item.merchandise, n) || (!item.pack && this.dataset.sellingPlan === 'true');
-      card.querySelector('[data-card-price]').textContent = input.disabled ? 'Unavailable' : this.money(cost);
+      card.querySelector('[data-card-price]').textContent = input.disabled ? this.copy.unavailable : this.money(cost);
       const del = card.querySelector('[data-card-compare]');
       if (del) { del.hidden = !this.find('[data-compare]') || compare <= cost || input.disabled; del.textContent = this.money(compare); }
       card.querySelector('[data-card-saving]').textContent = this.dataset.savings === 'true' && compare > cost && !input.disabled ?
-        'Save ' + this.money(compare - cost) + ' (' + Math.round((compare - cost) / compare * 100) + '%)' : '';
+        this.copy.save + ' ' + this.money(compare - cost) + ' (' + Math.round((compare - cost) / compare * 100) + '%)' : '';
     }
     const toggle = this.find('[data-upsell]');
     if (toggle) {
       const extra = this.selectedVariant(this.find('.wf-extra select'));
       toggle.disabled = !validQuantity(extra, 1);
       if (toggle.disabled) toggle.checked = false;
-      this.find('[data-extra-price]').textContent = toggle.disabled ? 'Unavailable' : this.money(extra.price);
+      this.find('[data-extra-price]').textContent = toggle.disabled ? this.copy.unavailable : this.money(extra.price);
       this.priceNote('[data-extra-compare]', this.find('[data-compare]') && extra.compare > extra.price ? this.money(extra.compare) : '');
     }
     const order = this.state;
     const total = this.quote?.subtotal ?? order.subtotal;
     this.find('[data-total]').textContent = order.valid ? this.money(total) + ' ' + this.dataset.currency : '—';
-    const label = this.busy ? 'Opening checkout…' : this.variantPending ? 'Updating…' : !order.valid ? 'Selection unavailable' :
-      this.quote ? 'Continue at ' + this.money(total) : this.dataset.buyLabel;
+    const label = this.busy ? this.copy.opening : this.variantPending ? this.copy.updating : !order.valid ? this.copy.selection :
+      this.quote ? this.copy.continue_at + ' ' + this.money(total) : this.dataset.buyLabel;
     this.find('[data-button-text]').textContent = label;
     this.find('[data-buy]').disabled = !order.valid || this.busy || this.variantPending;
     this.find('[data-controls]').disabled = this.busy;
@@ -226,15 +228,30 @@ class WantifyPurchase extends HTMLElement {
   setupSticky() {
     const bar = this.find('[data-sticky]');
     if (!bar) return;
-    this.stickyObserver = new IntersectionObserver(([entry]) => {
-      bar.hidden = entry.isIntersecting || (bar.dataset.mode === 'after' && entry.boundingClientRect.bottom > 0);
-      document.body.classList.toggle('wf-sticky-visible', !bar.hidden);
-    });
-    this.stickyObserver.observe(this.find('[data-buy]'));
+    const mobile = matchMedia('(max-width: 849px)');
+    const target = bar.dataset.mode === 'outside' ? this.form : this.find('[data-buy]');
+    const update = () => {
+      this.stickyFrame = null;
+      const box = target.getBoundingClientRect();
+      const above = box.bottom <= 0;
+      const outside = above || box.top >= window.innerHeight;
+      const visible = mobile.matches && (bar.dataset.mode === 'outside' ? outside : above);
+      bar.hidden = !visible;
+      document.body.classList.toggle('wf-sticky-visible', visible);
+    };
+    const schedule = () => {
+      if (this.stickyFrame == null) this.stickyFrame = requestAnimationFrame(update);
+    };
+    const options = { passive: true, signal: this.life.signal };
+    window.addEventListener('scroll', schedule, options);
+    window.addEventListener('resize', schedule, options);
+    this.stickyObserver = new ResizeObserver(schedule);
+    this.stickyObserver.observe(this);
+    update();
   }
   async buy() {
     if (this.busy || this.variantPending || !this.state.valid || !this.form.reportValidity()) return;
-    if (window.Shopify?.designMode) { this.message('Checkout is available on the storefront preview.'); return; }
+    if (window.Shopify?.designMode) { this.message(this.copy.editor); return; }
     this.busy = true; this.message(''); this.render();
     const request = new AbortController();
     this.checkoutRequest = request;
@@ -242,18 +259,18 @@ class WantifyPurchase extends HTMLElement {
     let navigating = false;
     try {
       const order = this.state;
-      const checkout = this.quote || await createCheckout(order, this.dataset.country, this.dataset.language, this.dataset.currency, request.signal);
+      const checkout = this.quote || await createCheckout(order, this.dataset.country, this.dataset.language, this.dataset.currency, request.signal, this.copy);
       if (!this.isConnected) return;
       if (!this.quote && checkout.subtotal !== order.subtotal) {
         this.quote = checkout;
-        this.message('Shopify updated your subtotal to ' + this.money(checkout.subtotal) + '. Review it and press Continue to confirm.');
+        this.message(this.copy.changed.replace('[amount]', this.money(checkout.subtotal)));
         this.find('[data-status]').scrollIntoView({ block: 'center' });
         return;
       }
       location.assign(checkout.url);
       navigating = true;
     } catch (error) {
-      this.message(error.name === 'AbortError' ? 'Checkout timed out. Please try again.' : error.message);
+      this.message(error.name === 'AbortError' ? this.copy.timeout : error.message);
       if (this.isConnected) this.find('[data-status]').scrollIntoView({ block: 'center' });
     } finally {
       clearTimeout(timeout);

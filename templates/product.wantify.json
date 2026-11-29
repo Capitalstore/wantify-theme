@@ -29,7 +29,8 @@
       "settings": {
         "label": "Product details",
         "heading": "A closer look",
-        "body": "{{ product.description }}"
+        "body": "{{ product.description }}",
+        "product_photo": true
       }
     },
     "faq": {

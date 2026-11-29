@@ -9,7 +9,7 @@
   <div class="wf-offer-grid">
     <div class="wf-offer">
       <label><input type="radio" data-offer name="offer-{{ section.id }}" value="single" checked>
-        <strong>{{ section.settings.single_title | escape }}</strong><span data-card-price>{{ item.selected_or_first_available_variant.price | money }}</span>
+        <strong>{{ section.settings.single_title | escape }}</strong><span data-card-price>{{ item.selected_or_first_available_variant.price | money }}</span><del data-card-compare hidden></del>
         <small data-card-saving></small>
       </label>
     </div>

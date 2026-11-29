@@ -4,7 +4,7 @@
       {% if section.settings.eyebrow != blank %}<p class="wf-kicker">{{ section.settings.eyebrow | escape }}</p>{% endif %}
       <h1 class="wf-display">{{ section.settings.title | escape | newline_to_br }}</h1>
       <p class="wf-lead">{{ section.settings.text | escape }}</p>
-      <a class="wf-btn" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.cta | escape }} <span aria-hidden="true">↗</span></a>
+      <a class="wf-btn" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.cta | escape }} <span class="wf-inline-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span></a>
     </div>
     <div class="wf-home-photo">
       {% if section.settings.image %}
@@ -69,7 +69,8 @@
   ],
   "presets": [
     {
-      "name": "Wantify home hero"
+      "name": "Wantify home hero",
+      "category": "Wantify"
     }
   ]
 }

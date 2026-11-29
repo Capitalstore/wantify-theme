@@ -9,7 +9,7 @@
   {% endcapture %}
   {% if request.page_type == 'index' %}
     <a class="wf-mark" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">{{ mark }}</a>
-    <nav aria-label="Store"><a href="{{ routes.all_products_collection_url }}">Shop all</a><a href="#wantify-service">Customer care</a></nav>
+    <nav aria-label="{{ 'wantify.interface.store' | t }}"><a href="{{ routes.all_products_collection_url }}">{{ 'wantify.interface.shop_all' | t }}</a><a href="#wantify-service">{{ 'wantify.interface.customer_care' | t }}</a></nav>
   {% else %}
     <span class="wf-mark">{{ mark }}</span>
   {% endif %}

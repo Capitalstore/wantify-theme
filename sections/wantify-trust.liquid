@@ -1,8 +1,8 @@
 <div class="wf-band wf-colour-{{ section.settings.color_scheme }} wf-trust-band"><div class="wf-wrap wf-trust">
-  {% if section.settings.payment %}<div>{% render 'icon-accordion', icon: 'lock' %}<span>Secure checkout<small>Payments through Shopify</small></span></div>{% endif %}
-  {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'icon-accordion', icon: 'truck' %}<span>Delivery information<small>View shipping policy</small></span></a>{% endif %}
-  {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">{% render 'icon-accordion', icon: 'return' %}<span>Returns<small>View returns policy</small></span></a>{% endif %}
-  {% if section.settings.contact %}<a href="#wantify-service">{% render 'icon-accordion', icon: 'chat-bubble' %}<span>Customer care<small>Get in touch</small></span></a>{% endif %}
+  {% if section.settings.payment %}<div>{% render 'icon-accordion', icon: 'lock' %}<span>{{ 'wantify.interface.secure_short' | t }}<small>{{ 'wantify.interface.payments_through' | t }}</small></span></div>{% endif %}
+  {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'icon-accordion', icon: 'truck' %}<span>{{ 'wantify.interface.delivery' | t }}<small>{{ 'wantify.interface.shipping_policy' | t }}</small></span></a>{% endif %}
+  {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">{% render 'icon-accordion', icon: 'return' %}<span>{{ 'wantify.interface.returns' | t }}<small>{{ 'wantify.interface.returns_policy' | t }}</small></span></a>{% endif %}
+  {% if section.settings.contact %}<a href="#wantify-service">{% render 'icon-accordion', icon: 'chat-bubble' %}<span>{{ 'wantify.interface.customer_care' | t }}<small>{{ 'wantify.interface.get_in_touch' | t }}</small></span></a>{% endif %}
 </div>{% if section.settings.icons %}{% render 'wantify-payments' %}{% endif %}</div>
 
 {% schema %}
@@ -36,7 +36,8 @@
   ],
   "presets": [
     {
-      "name": "Wantify service strip"
+      "name": "Wantify service strip",
+      "category": "Wantify"
     }
   ]
 }

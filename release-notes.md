@@ -1,5 +1,5 @@
-This update adds the ability to display physical retail stores that have inventory in stock in the product page pickup availability drawer, including locations that do not offer in-store pickup.
+# Wantify Theme 1.0.0
 
-### Added
+Built on Shopify Dawn 16.2.0. This release adds the editorial homepage, isolated product landing layout, variant-aware checkout, catalogue bundles, optional extras, mobile purchase bar and custom Liquid/HTML builder.
 
-- [Product] Added the option to show physical stores that have a product in stock in the product page pickup availability, including stores that don't offer pickup. The option is enabled by default.
+Merchant documentation and the offline testing report are included in the source repository. The installable theme includes Shopify's original licence in its assets.

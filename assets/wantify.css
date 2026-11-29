@@ -39,16 +39,16 @@
 @media (hover:hover) { .wf-btn:not(:disabled):hover { transform: translateY(-2px); opacity: .92; } }
 .wf-home, .wf-band, .wf-purchase { display: block; background: var(--wf-bg); color: var(--wf-ink); }
 .wf-home-grid { display: grid; grid-template-columns: .83fr 1.17fr; align-items: stretch; padding-bottom: 1.5rem; }
-.wf-home-copy { padding: clamp(30px,5.2vw,86px); background: #efe9de; color: #28241d; display: flex; align-items: start; justify-content: center; flex-direction: column; border-radius: var(--wf-radius,14px) 0 0 var(--wf-radius,14px); }
+.wf-home-copy { padding: clamp(30px,5.2vw,86px); background: color-mix(in srgb,var(--wf-bg) 94%,var(--wf-ink)); color: var(--wf-ink); display: flex; align-items: start; justify-content: center; flex-direction: column; border-radius: var(--wf-radius,14px) 0 0 var(--wf-radius,14px); }
 .wf-home-copy .wf-display { max-width: 9.5ch; }
 .wf-home-copy .wf-lead { margin: 1.35rem 0 2rem; }
 .wf-home-photo { min-height: 400px; position: relative; overflow: hidden; border-radius: 0 var(--wf-radius,14px) var(--wf-radius,14px) 0; }
 .wf-home-photo img { width: 100%; height: 100%; position: absolute; object-fit: cover; object-position: 66% center; }
 .wf-section { padding-block: clamp(32px,5vw,76px); }
 .wf-section-head { align-items: end; margin-bottom: 2rem; }
-.wf-products { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(12px,1.7vw,25px); }
+.wf-products { display: grid; grid-template-columns: repeat(var(--wf-columns,4),minmax(0,1fr)); gap: clamp(12px,1.7vw,25px); }
 .wf-product-card { text-decoration: none; display: block; }
-.wf-product-card img { width: 100%; aspect-ratio: 4/4.5; object-fit: cover; border-radius: var(--wf-radius,14px); }
+.wf-product-card img { width: 100%; height: auto; aspect-ratio: 1.12; object-fit: cover; border-radius: var(--wf-radius,14px); }
 .wf-product-card h3 { margin: .8rem 0 .2rem; }
 .wf-product-card span { font-size: .92rem; }
 .wf-footer { border-top: 1px solid #d6cfc3; background: #f0ece4; color: #29251f; }
@@ -135,7 +135,7 @@
 .wf-story-right .wf-story-media { order: 2; }
 .wf-story:not(:has(.wf-story-media)) { display: block; }
 .wf-story:not(:has(.wf-story-media)) .wf-story-copy { max-width: 48rem; }
-.wf-story-media img { width: 100%; max-height: 550px; object-fit: cover; border-radius: var(--wf-radius,14px); }
+.wf-story-media img { width: 100%; height: auto; max-height: 550px; object-fit: cover; border-radius: var(--wf-radius,14px); }
 .wf-prose { max-width: 65ch; overflow-wrap: anywhere; }
 .wf-prose > * + * { margin-top: .7em; }
 .wf-story-copy .wf-prose { margin-top: 1.2rem; }
@@ -143,7 +143,7 @@
 .wf-feature-grid, .wf-films { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,215px),1fr)); }
 .wf-band h2 + :is(.wf-feature-grid,.wf-films,.wf-table,.wf-pair,.wf-products) { margin-top: 1.8rem; }
 .wf-feature, .wf-quote { padding: clamp(17px,2.4vw,36px); border: 1px solid color-mix(in srgb,currentColor 20%,transparent); border-radius: var(--wf-radius,14px); }
-.wf-feature img { width: 100%; border-radius: var(--wf-radius,14px); }
+.wf-feature img { width: 100%; height: auto; border-radius: var(--wf-radius,14px); }
 .wf-feature h3, .wf-quote figcaption, .wf-feature .wf-prose { margin-top: .75rem; }
 .wf-rating { font-size: .87rem; }
 .wf-rating span { color: #86531c; }
@@ -158,7 +158,7 @@
 .wf-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 .wf-table :is(td,th) { padding: .85rem min(2vw,20px); text-align: start; border-bottom: 1px solid color-mix(in srgb,currentColor 20%,transparent); overflow-wrap: anywhere; }
 .wf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.wf-pair img, .wf-films video { width: 100%; border-radius: var(--wf-radius,14px); }
+.wf-pair img, .wf-films video { width: 100%; height: auto; border-radius: var(--wf-radius,14px); }
 .wf-pair figcaption, .wf-films figcaption { margin-top: .6rem; font-weight: 600; }
 .wf-custom { overflow-wrap: anywhere; }
 @media (max-width: 849px) {
@@ -204,3 +204,8 @@
 .wf-trust small { display: block; font-size: .75rem; font-weight: 400; }
 .wf-trust > a:hover span { text-decoration: underline; }
 @media (max-width: 600px) { .wf-trust { display: grid; grid-template-columns: 1fr 1fr; } }
+
+.wf-inline-arrow { display: inline-flex; width: .95em; height: .95em; vertical-align: middle; }
+.wf-inline-arrow svg { width: 100%; height: 100%; }
+
+.wf-offer:not(:has([data-offer]:checked)) .wf-extra-pick { display: none; }

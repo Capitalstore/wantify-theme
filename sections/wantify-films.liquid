@@ -4,7 +4,7 @@
   {% if block.settings.clip %}<figure {{ block.shopify_attributes }}>
     {{ block.settings.clip | video_tag: controls: true, playsinline: true, preload: 'none', image_size: '900x' }}
     {% if block.settings.caption != blank %}<figcaption>{{ block.settings.caption | escape }}</figcaption>{% endif %}
-    {% if block.settings.transcript != blank %}<details><summary>Read transcript</summary><div class="wf-prose">{{ block.settings.transcript }}</div></details>{% endif %}
+    {% if block.settings.transcript != blank %}<details><summary>{{ 'wantify.interface.transcript' | t }}</summary><div class="wf-prose">{{ block.settings.transcript }}</div></details>{% endif %}
   </figure>{% endif %}{% endfor %}</div></div></div>{% endif %}
 
 {% schema %}
@@ -65,7 +65,7 @@
   ],
   "presets": [
     {
-      "name": "Wantify · Video demonstration",
+      "name": "Video demonstration",
       "settings": {
         "heading": "Video demonstration"
       },
@@ -73,10 +73,11 @@
         {
           "type": "film"
         }
-      ]
+      ],
+      "category": "Wantify"
     },
     {
-      "name": "Wantify · UGC video gallery",
+      "name": "UGC video gallery",
       "settings": {
         "heading": "UGC video gallery"
       },
@@ -84,7 +85,8 @@
         {
           "type": "film"
         }
-      ]
+      ],
+      "category": "Wantify"
     }
   ]
 }

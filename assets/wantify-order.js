@@ -15,7 +15,7 @@ export function buildOrder(main, quantity, extra) {
     if (extra.id === main.id) lines[0].quantity++;
     else lines.push({ variant: extra, quantity: 1 });
   }
-  const valid = lines.every(line => validQuantity(line.variant, line.quantity));
+  const valid = validQuantity(main, quantity) && lines.every(line => validQuantity(line.variant, line.quantity));
   const subtotal = lines.reduce((sum, line) => sum + unitPrice(line.variant, line.quantity) * line.quantity, 0);
   return {
     valid, subtotal,
@@ -35,7 +35,7 @@ const mutation = `mutation WantifyOrder($input: CartInput!, $language: LanguageC
   }
 }`;
 
-export async function createCheckout(order, country, locale, currency, signal) {
+export async function createCheckout(order, country, locale, currency, signal, copy) {
   const response = await fetch('/api/2026-10/graphql.json', {
     method: 'POST', credentials: 'same-origin', signal,
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -44,24 +44,24 @@ export async function createCheckout(order, country, locale, currency, signal) {
       language: graphLanguage(locale)
     } })
   });
-  if (!response.ok) throw new Error('Shopify could not open checkout. Please try again.');
+  if (!response.ok) throw new Error(copy.open_failed);
   const result = await response.json();
   const payload = result.data?.cartCreate;
   const issue = payload?.userErrors?.[0] || payload?.warnings?.[0];
   if (issue) throw new Error(issue.message);
-  if (result.errors?.length || !payload?.cart) throw new Error('Checkout is unavailable. Please try again.');
+  if (result.errors?.length || !payload?.cart) throw new Error(copy.offline);
   const cart = payload.cart;
   const received = cart.lines.nodes;
   const exact = !cart.lines.pageInfo.hasNextPage && received.length === order.lines.length &&
     order.lines.every(line => received.some(node => node.merchandise.id === line.merchandiseId && node.quantity === line.quantity));
-  if (!exact) throw new Error('Stock has changed. Choose another quantity or offer.');
+  if (!exact) throw new Error(copy.stock);
   const quoted = cart.cost.subtotalAmount;
   const subtotal = Math.round(Number(quoted.amount) * 100);
   if (quoted.currencyCode !== currency || !Number.isSafeInteger(subtotal) || subtotal < 0) {
-    throw new Error('Market pricing has changed. Refresh this page before continuing.');
+    throw new Error(copy.market);
   }
   const url = new URL(cart.checkoutUrl);
-  if (url.protocol !== 'https:') throw new Error('Shopify could not provide a secure checkout link.');
+  if (url.protocol !== 'https:') throw new Error(copy.secure_url);
   return { url: url.href, subtotal };
 }
 

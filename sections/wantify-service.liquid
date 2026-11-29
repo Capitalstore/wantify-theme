@@ -4,10 +4,10 @@
       <div><span class="wf-mark">{{ settings.wf_wordmark | default: shop.name | escape }}</span>
         {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
       </div>
-      <nav aria-label="Customer care">
-        {% if settings.wf_contact != blank %}<a href="{{ settings.wf_contact.url }}">Contact us</a>
-        {% else %}<a href="mailto:{{ shop.email | escape }}">Contact us</a>{% endif %}
-        {% if settings.wf_tracking != blank %}<a href="{{ settings.wf_tracking }}">Track an order</a>{% endif %}
+      <nav aria-label="{{ 'wantify.interface.customer_care' | t }}">
+        {% if settings.wf_contact != blank %}<a href="{{ settings.wf_contact.url }}">{{ 'wantify.interface.contact' | t }}</a>
+        {% else %}<a href="mailto:{{ shop.email | escape }}">{{ 'wantify.interface.contact' | t }}</a>{% endif %}
+        {% if settings.wf_tracking != blank %}<a href="{{ settings.wf_tracking }}">{{ 'wantify.interface.track' | t }}</a>{% endif %}
         {% for policy in shop.policies %}{% if policy.body != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}{% endfor %}
       </nav>
     </div>
@@ -15,18 +15,18 @@
       <small>© {{ 'now' | date: '%Y' }} {{ settings.wf_wordmark | default: shop.name | escape }}</small>
       {% if section.settings.markets and localization.available_countries.size > 1 %}
         {% form 'localization', id: 'WantifyMarket' %}
-          <label>Ship to <select name="country_code">
+          <label>{{ 'wantify.interface.ship_to' | t }} <select name="country_code">
             {% for country in localization.available_countries %}<option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>{{ country.name | escape }} · {{ country.currency.iso_code }}</option>{% endfor %}
           </select></label>
-          <button type="submit">Update</button>
+          <button type="submit">{{ 'wantify.interface.update' | t }}</button>
         {% endform %}
       {% endif %}
       {% if section.settings.markets and localization.available_languages.size > 1 %}
         {% form 'localization', id: 'WantifyLanguage' %}
-          <label>Language <select name="language_code">
+          <label>{{ 'wantify.interface.language' | t }} <select name="language_code">
             {% for language in localization.available_languages %}<option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | escape }}</option>{% endfor %}
           </select></label>
-          <button type="submit">Update</button>
+          <button type="submit">{{ 'wantify.interface.update' | t }}</button>
         {% endform %}
       {% endif %}
     </div>
