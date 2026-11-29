@@ -1,7 +1,15 @@
 name: CI
-on: [push]
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      run_lighthouse:
+        description: Run against the configured Shopify development store
+        type: boolean
+        default: false
 jobs:
   lhci:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_lighthouse
     name: Lighthouse
     runs-on: ubuntu-latest
     steps:
@@ -25,3 +33,13 @@ jobs:
         with:
           token: ${{ github.token }}
           version: '4.9.5'
+  offline:
+    name: Offline purchase and package checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/order.test.mjs
+      - run: python tests/validate.py dist/Wantify-Theme-1.0.0.zip

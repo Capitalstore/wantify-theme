@@ -1,0 +1,31 @@
+{% doc %}
+  Native scroll-snap gallery with optional image lightbox.
+  @param {product} item - Product supplying the media.
+  @param {boolean} zoom - Enable the image lightbox.
+{% enddoc %}
+<wantify-gallery class="wf-gallery" aria-label="{{ item.title | escape }} media">
+  <div class="wf-track" tabindex="0" aria-label="{{ 'wantify.interface.product_gallery' | t }}">
+    {% for media in item.media %}
+      <div class="wf-slide" id="wf-media-{{ section.id }}-{{ media.id }}" data-media="{{ media.id }}">
+        {% case media.media_type %}
+          {% when 'image' %}
+            {% assign priority = 'auto' %}{% assign load = 'lazy' %}
+            {% if forloop.first %}{% assign priority = 'high' %}{% assign load = 'eager' %}{% endif %}
+            {% if zoom %}<button type="button" class="wf-zoom" data-zoom="{{ media | image_url: width: 2200 }}" aria-label="{{ 'wantify.interface.enlarge' | t }} {{ media.alt | default: item.title | escape }}">{% endif %}
+            {% assign photo_alt = media.alt | default: item.title %}
+            {{ media | image_url: width: 1600 | image_tag: widths: '400, 600, 850, 1100, 1600', sizes: '(min-width: 850px) 54vw, 100vw', loading: load, fetchpriority: priority, alt: photo_alt }}
+            {% if zoom %}<span class="wf-enlarge" aria-hidden="true">⤢</span></button>{% endif %}
+          {% when 'video' %}{{ media | video_tag: controls: true, preload: 'none', image_size: '900x', playsinline: true }}
+          {% when 'external_video' %}{{ media | external_video_tag: loading: 'lazy' }}
+          {% when 'model' %}{{ media | model_viewer_tag: reveal: 'interaction', toggleable: true }}
+        {% endcase %}
+      </div>
+    {% else %}<div class="wf-slide wf-empty">{{ 'product-1' | placeholder_svg_tag }}</div>{% endfor %}
+  </div>
+  {% if item.media.size > 1 %}<div class="wf-thumbs" aria-label="{{ 'wantify.interface.choose_product_media' | t }}">
+    {% for media in item.media %}
+      <a href="#wf-media-{{ section.id }}-{{ media.id }}" data-thumb="{{ media.id }}" aria-label="{{ 'wantify.interface.view_media' | t }} {{ forloop.index }}"{% if forloop.first %} aria-current="true"{% endif %}>{{ media.preview_image | image_url: width: 128 | image_tag: loading: 'lazy', width: 50, height: 50, alt: '' }}</a>
+    {% endfor %}
+  </div>{% endif %}
+  {% if zoom %}<dialog class="wf-dialog" aria-label="{{ item.title | escape }}"><form method="dialog"><button class="wf-btn" aria-label="{{ 'wantify.interface.close_zoom' | t }}">{{ 'wantify.interface.close' | t }} ×</button></form><div data-enlarged></div></dialog>{% endif %}
+</wantify-gallery>

@@ -1,0 +1,36 @@
+{% doc %}
+  Quantity offers and separately priced catalogue packs.
+  @param {object} section - Purchase section and its offer blocks.
+  @param {product} item - Primary product.
+{% enddoc %}
+{% assign offers = section.blocks | where: 'type', 'offer' %}
+{% if section.settings.bundles and offers.size > 0 %}
+<fieldset class="wf-field wf-offers"><legend>{{ section.settings.offer_heading | escape }}</legend>
+  <div class="wf-offer-grid">
+    <div class="wf-offer">
+      <label><input type="radio" data-offer name="offer-{{ section.id }}" value="single" checked>
+        <strong>{{ section.settings.single_title | escape }}</strong><span data-card-price>{{ item.selected_or_first_available_variant.price | money }}</span><del data-card-compare hidden></del>
+        <small data-card-saving></small>
+      </label>
+    </div>
+    {% for block in offers %}
+      {% assign pack = block.settings.pack %}
+      {% if block.settings.mode == 'pack' %}
+        {% if pack == blank or pack.variants_count > 250 or pack.requires_selling_plan %}{% continue %}{% endif %}
+      {% endif %}
+      <div class="wf-offer" style="--wf-card-colour:{{ block.settings.fill }};--wf-card-border:{{ block.settings.border }}" {{ block.shopify_attributes }}>
+        <label>
+          <input type="radio" data-offer name="offer-{{ section.id }}" value="{{ block.id }}" data-kind="{{ block.settings.mode }}" data-quantity="{{ block.settings.quantity }}">
+          {% if block.settings.badge != blank %}<small class="wf-offer-badge">{{ block.settings.badge | escape }}</small>{% endif %}
+          {% assign card_image = block.settings.image %}
+          {% if card_image %}{{ card_image | image_url: width: 120 | image_tag: loading: 'lazy', width: 46, height: 46, alt: '' }}{% endif %}
+          <strong>{{ block.settings.title | escape }}</strong><span data-card-price></span><del data-card-compare hidden></del><small data-card-saving></small>
+        </label>
+        {% if block.settings.mode == 'pack' %}
+          {% render 'wantify-extra-variants', item: pack, label: pack.title %}
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endif %}

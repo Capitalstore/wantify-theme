@@ -1,0 +1,135 @@
+{% liquid
+  assign photo = section.settings.image
+  if photo == blank and section.settings.product_photo and product
+    assign photo = product.media[1].preview_image | default: product.featured_image
+  endif
+%}
+{% if section.settings.heading != blank or photo or section.settings.campaign or section.settings.body != blank or request.design_mode %}
+<div class="wf-band wf-colour-{{ section.settings.color_scheme }}" style="--wf-space:{{ section.settings.space }}px"><div class="wf-wrap wf-story wf-story-{{ section.settings.layout }}">
+  {% if photo %}<div class="wf-story-media">{{ photo | image_url: width: 1450 | image_tag: widths: '400, 700, 1050, 1450', sizes: '(min-width: 800px) 52vw, 100vw', loading: 'lazy' }}</div>{% elsif section.settings.campaign %}
+    <div class="wf-story-media"><img src="{{ 'wantify-morning.webp' | asset_url }}" srcset="{{ 'wantify-morning-small.webp' | asset_url }} 650w, {{ 'wantify-morning.webp' | asset_url }} 1280w" sizes="(min-width: 850px) 52vw, 100vw" loading="lazy" width="1280" height="853" alt="Hands wrapped around a green stoneware mug at a breakfast table"></div>
+  {% endif %}
+  <div class="wf-story-copy">{% if section.settings.label != blank %}<p class="wf-kicker">{{ section.settings.label | escape }}</p>{% endif %}
+{% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+    {% if section.settings.body != blank %}<div class="wf-prose">{{ section.settings.body }}</div>{% endif %}
+    {% if section.settings.cta != blank %}
+      {% if request.page_type == 'product' %}<a class="wf-btn" href="#wantify-choices" data-wantify-action="choose">{{ section.settings.cta | escape }} <span aria-hidden="true">→</span></a>
+      {% elsif section.settings.url != blank %}<a class="wf-btn" href="{{ section.settings.url }}">{{ section.settings.cta | escape }} <span class="wf-inline-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span></a>{% endif %}
+    {% endif %}
+  </div>
+</div></div>{% endif %}
+
+{% schema %}
+{
+  "tag": "section",
+  "class": "wf-module",
+  "name": "Wantify editorial story",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Section label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Editorial image"
+    },
+    {
+      "type": "checkbox",
+      "id": "product_photo",
+      "label": "Use product photography when image is empty",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "campaign",
+      "label": "Use the included morning photograph",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Image position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Image left"
+        },
+        {
+          "value": "right",
+          "label": "Image right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "text",
+      "id": "cta",
+      "label": "Button text"
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "Homepage button link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "space",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 44,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wantify · Image with text",
+      "settings": {
+        "heading": "In detail"
+      },
+      "category": "Wantify"
+    },
+    {
+      "name": "Problem and solution",
+      "settings": {
+        "heading": "Problem and solution"
+      },
+      "category": "Wantify"
+    },
+    {
+      "name": "Wantify · Guarantee",
+      "settings": {
+        "heading": "Our guarantee"
+      },
+      "category": "Wantify"
+    },
+    {
+      "name": "Secondary purchase CTA",
+      "settings": {
+        "heading": "Choose your offer",
+        "cta": "Choose your offer"
+      },
+      "category": "Wantify"
+    }
+  ]
+}
+{% endschema %}

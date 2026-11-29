@@ -155,11 +155,11 @@
         "view_store_info": "View store information",
         "check_other_stores": "Check availability at other stores",
         "pick_up_available": "Pickup available",
-        "pick_up_available_at_html": "Pickup available at <span class=\"color-foreground\">{{ location_name }}</span>",
-        "pick_up_unavailable_at_html": "Pickup currently unavailable at <span class=\"color-foreground\">{{ location_name }}</span>",
+        "pick_up_available_at_html": "Pickup available at <span class=\"colour-foreground\">{{ location_name }}</span>",
+        "pick_up_unavailable_at_html": "Pickup currently unavailable at <span class=\"colour-foreground\">{{ location_name }}</span>",
         "unavailable": "Couldn't load pickup availability",
         "refresh": "Refresh",
-        "in_stock_at_html": "In stock at <span class=\"color-foreground\">{{ location_name }}</span>",
+        "in_stock_at_html": "In stock at <span class=\"colour-foreground\">{{ location_name }}</span>",
         "in_stock_in_store": "In stock in store",
         "in_store_only": "Buy in person at this store. Pickup isn't offered here.",
         "also_sold_in_store": "Also sold in store — you can buy this here in person"
@@ -278,7 +278,6 @@
       "announcement": "Announcement",
       "announcement_bar": "Announcement bar"
     },
-
     "header": {
       "announcement": "Announcement",
       "menu": "Menu",
@@ -531,6 +530,60 @@
       "max_characters": "{{ max_chars }} characters max",
       "send_on": "YYYY-MM-DD",
       "send_on_label": "Send on (optional)"
+    }
+  },
+  "wantify": {
+    "interface": {
+      "choose_product_media": "Choose product media",
+      "accepted_payments": "Accepted payment methods",
+      "product_gallery": "Product gallery",
+      "enlarge": "Enlarge",
+      "close_zoom": "Close enlarged image",
+      "close": "Close",
+      "view_media": "View media",
+      "customer_care": "Customer care",
+      "contact": "Contact us",
+      "track": "Track an order",
+      "ship_to": "Ship to",
+      "language": "Language",
+      "update": "Update",
+      "shop_all": "Shop all",
+      "store": "Store",
+      "secure": "Secure Shopify checkout",
+      "purchase_options": "Purchase options",
+      "quantity": "Quantity",
+      "subtotal": "Order subtotal",
+      "js_required": "Enable JavaScript to select an offer and continue to Shopify checkout.",
+      "secure_short": "Secure checkout",
+      "payments_through": "Payments through Shopify",
+      "delivery": "Delivery information",
+      "shipping_policy": "View shipping policy",
+      "returns": "Returns",
+      "returns_policy": "View returns policy",
+      "get_in_touch": "Get in touch",
+      "shop_collection": "Shop the collection",
+      "from": "From",
+      "transcript": "Read transcript",
+      "reviews": "reviews"
+    },
+    "purchase": {
+      "unavailable": "Unavailable",
+      "save": "Save",
+      "opening": "Opening checkout…",
+      "updating": "Updating…",
+      "selection": "Selection unavailable",
+      "continue_at": "Continue at",
+      "resolving": "Updating selection…",
+      "load_failed": "Could not load this selection.",
+      "retry": "Try again",
+      "editor": "Checkout is available on the storefront preview.",
+      "changed": "Shopify updated your subtotal to [amount]. Review it and press Continue to confirm.",
+      "timeout": "Checkout timed out. Please try again.",
+      "open_failed": "Shopify could not open checkout. Please try again.",
+      "offline": "Checkout is unavailable. Please try again.",
+      "stock": "Stock has changed. Choose another quantity or offer.",
+      "market": "Market pricing has changed. Refresh this page before continuing.",
+      "secure_url": "Shopify could not provide a secure checkout link."
     }
   }
 }

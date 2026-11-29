@@ -1,0 +1,7 @@
+{
+  "name": "wantify-offline-checks",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test order.test.mjs" },
+  "devDependencies": { "liquidjs": "10.30.1" }
+}

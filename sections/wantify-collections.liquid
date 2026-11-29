@@ -1,0 +1,57 @@
+{% if section.settings.collections != blank or request.design_mode %}
+<div class="wf-band wf-colour-{{ section.settings.color_scheme }}" style="--wf-space:{{ section.settings.space }}px"><div class="wf-wrap">{% if section.settings.label != blank %}<p class="wf-kicker">{{ section.settings.label | escape }}</p>{% endif %}
+{% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}<div class="wf-products">{% for group in section.settings.collections %}
+  <a class="wf-product-card" href="{{ group.url }}">{% if group.featured_image %}{{ group.featured_image | image_url: width: 750 | image_tag: widths: '300, 500, 750', loading: 'lazy' }}{% endif %}<h3>{{ group.title | escape }} ↗</h3></a>
+{% endfor %}</div></div></div>{% endif %}
+
+{% schema %}
+{
+  "tag": "section",
+  "class": "wf-module",
+  "name": "Wantify collections",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Section label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "Collections"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "space",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 44,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wantify collections",
+      "category": "Wantify"
+    }
+  ]
+}
+{% endschema %}

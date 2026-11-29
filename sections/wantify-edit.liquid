@@ -1,0 +1,50 @@
+{% assign selection = section.settings.collection | default: collections.all %}
+{% if selection.products_count > 0 or request.design_mode %}
+<section class="wf-wrap wf-section">
+  <div class="wf-section-head"><h2>{{ section.settings.title | escape }}</h2>{% if selection.url %}<a href="{{ selection.url }}">{{ 'wantify.interface.shop_collection' | t }} <span class="wf-inline-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span></a>{% endif %}</div>
+  <div class="wf-products" style="--wf-columns:{{ selection.products_count | at_most: section.settings.limit | at_most: 4 | at_least: 1 }}">{% for item in selection.products limit: section.settings.limit %}
+    <a class="wf-product-card" href="{{ item.url }}">
+      {% if item.featured_image %}{{ item.featured_image | image_url: width: 850 | image_tag: loading: 'lazy', widths: '240, 400, 600, 850', sizes: '(min-width: 800px) 24vw, 47vw' }}{% endif %}
+      <h3>{{ item.title | escape }}</h3><span>{% if item.price_varies %}From {% endif %}{{ item.price_min | money_with_currency }}</span>
+    </a>
+  {% else %}<p>Select a collection with published products.</p>{% endfor %}</div>
+</section>{% endif %}
+
+{% schema %}
+{
+  "name": "Wantify product edit",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "The current edit"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Featured collection"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Product count",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wantify product edit",
+      "category": "Wantify"
+    }
+  ]
+}
+{% endschema %}

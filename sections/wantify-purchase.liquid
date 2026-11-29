@@ -1,0 +1,434 @@
+{% liquid
+  assign variant = product.selected_or_first_available_variant
+  assign extra = section.settings.extra
+  assign summary = section.settings.summary | default: product.metafields.wantify.summary.value
+  assign rating = product.metafields.reviews.rating.value
+  assign count = product.metafields.reviews.rating_count.value
+%}
+<product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
+  <wantify-purchase id="wantify-purchase" class="wf-purchase wf-colour-{{ section.settings.color_scheme }}"
+    data-section="{{ section.id }}" data-url="{{ product.url }}" data-currency="{{ cart.currency.iso_code | default: localization.country.currency.iso_code }}"
+    data-country="{{ localization.country.iso_code }}" data-language="{{ request.locale.iso_code }}" data-selling-plan="{{ product.requires_selling_plan }}"
+    data-savings="{{ section.settings.savings }}" data-buy-label="{{ section.settings.buy_text | escape }}"
+    style="--wf-sticky-bg:{{ section.settings.sticky_bg }};--wf-sticky-ink:{{ section.settings.sticky_ink }}">
+    <script type="application/json" data-i18n>{
+      {% assign keys = 'unavailable,save,opening,updating,selection,continue_at,resolving,load_failed,retry,editor,changed,timeout,open_failed,offline,stock,market,secure_url' | split: ',' %}
+      {% for key in keys %}{% assign translation = key | prepend: 'wantify.purchase.' %}{{ key | json }}:{{ translation | t | json }}{% unless forloop.last %},{% endunless %}{% endfor %}
+    }</script>
+    <div class="wf-wrap wf-hero wf-media-{{ section.settings.fit }}">
+      {% if section.settings.gallery %}{% render 'wantify-gallery', item: product, zoom: section.settings.zoom %}{% endif %}
+      <div class="wf-details" id="wantify-choices" tabindex="-1">
+        {% if section.settings.kicker != blank %}<p class="wf-kicker">{{ section.settings.kicker | escape }}</p>{% endif %}
+        {% if section.settings.rating and rating != blank and count > 0 %}
+          <p class="wf-rating"><span aria-hidden="true">★</span> {{ rating.rating }} / {{ rating.scale_max }} ({{ count }} {{ 'wantify.interface.reviews' | t }})</p>
+        {% endif %}
+        <h1 class="wf-display">{{ section.settings.heading | default: product.title | escape }}</h1>
+        {% if section.settings.show_summary %}
+          {% if summary != blank %}<p class="wf-lead">{{ summary | escape | newline_to_br }}</p>
+          {% elsif product.description != blank %}<p class="wf-lead">{{ product.description | strip_html | strip | truncatewords: 32 | escape }}</p>{% endif %}
+        {% endif %}
+        <div class="wf-price"><strong data-price>{{ variant.price | money_with_currency }}</strong>
+          {% if section.settings.compare %}<del data-compare hidden></del>{% endif %}
+          {% if section.settings.savings %}<span class="wf-pill" data-saving hidden></span>{% endif %}
+        </div>
+        {% for block in section.blocks %}
+          {% case block.type %}
+            {% when 'benefit' %}{% if block.settings.visible and block.settings.text != blank %}
+              <div class="wf-benefit" {{ block.shopify_attributes }}>
+                {% if block.settings.image %}{{ block.settings.image | image_url: width: 72 | image_tag: width: 22, height: 22, loading: 'lazy', alt: '' }}
+                {% else %}{% render 'icon-accordion', icon: block.settings.icon %}{% endif %}{{ block.settings.text | escape }}
+              </div>{% endif %}
+            {% when '@app' %}{% render block %}
+          {% endcase %}
+        {% endfor %}
+        <form class="wf-form" data-purchase-form>
+          <fieldset class="wf-controls" data-controls><legend class="wf-sr">{{ 'wantify.interface.purchase_options' | t }}</legend>
+            {% render 'wantify-options', item: product %}
+            {% render 'wantify-offers', section: section, item: product %}
+            <label class="wf-quantity" data-custom="{{ section.settings.quantity }}"{% unless section.settings.quantity %} hidden{% endunless %}>{{ 'wantify.interface.quantity' | t }}
+              <input type="number" inputmode="numeric" data-quantity value="{{ variant.quantity_rule.min | default: 1 }}" min="{{ variant.quantity_rule.min | default: 1 }}" step="{{ variant.quantity_rule.increment | default: 1 }}" required>
+            </label>
+            {% if section.settings.upsell and extra != blank and extra.variants_count <= 250 and extra.requires_selling_plan != true %}
+              <div class="wf-extra"><label>
+                <input type="checkbox" data-upsell>
+                {% if extra.featured_image %}{{ extra.featured_image | image_url: width: 120 | image_tag: width: 52, height: 52, loading: 'lazy', alt: '' }}{% endif %}
+                <span><strong>{{ extra.title | escape }}</strong>{% if section.settings.extra_text != blank %}<small>{{ section.settings.extra_text | escape }}</small>{% endif %}</span>
+                <span><b data-extra-price>{{ extra.selected_or_first_available_variant.price | money }}</b><del data-extra-compare hidden></del></span>
+              </label>{% render 'wantify-extra-variants', item: extra, label: extra.title %}</div>
+            {% endif %}
+          </fieldset>
+          <div class="wf-total"><span>{{ 'wantify.interface.subtotal' | t }}</span><strong data-total aria-live="polite">{{ variant.price | money_with_currency }}</strong></div>
+          <button type="submit" class="wf-btn wf-buy" data-buy disabled><span data-button-text>{{ section.settings.buy_text | escape }}</span><span aria-hidden="true">→</span></button>
+          <p class="wf-status" role="status" aria-live="polite" data-status></p>
+          <noscript><p>{{ 'wantify.interface.js_required' | t }}</p></noscript>
+        </form>
+        {% if section.settings.secure %}<p class="wf-secure">{% render 'icon-accordion', icon: 'lock' %} {{ 'wantify.interface.secure' | t }}</p>{% endif %}
+        {% if section.settings.payments %}{% render 'wantify-payments' %}{% endif %}
+        {% if section.settings.delivery != blank %}<p class="wf-detail-note">{% render 'icon-accordion', icon: 'truck' %}{{ section.settings.delivery | escape }}</p>{% endif %}
+        {% if section.settings.guarantee != blank %}<p class="wf-detail-note">{% render 'icon-accordion', icon: 'return' %}{{ section.settings.guarantee | escape }}</p>{% endif %}
+      </div>
+    </div>
+    {% if section.settings.sticky %}<div class="wf-sticky" data-sticky data-mode="{{ section.settings.sticky_mode }}" hidden>
+      <div><small>{{ product.title | escape }}</small><strong data-sticky-total></strong></div>
+      <button type="button" class="wf-btn" data-sticky-buy disabled>{{ section.settings.buy_text | escape }} <span aria-hidden="true">→</span></button>
+    </div>{% endif %}
+  </wantify-purchase>
+  <script type="application/ld+json">{{ product | structured_data }}</script>
+</product-component>
+
+{% schema %}
+{
+  "name": "Wantify product hero",
+  "limit": 1,
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Product story"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Editorial label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title override"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_summary",
+      "label": "Show short description",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "summary",
+      "label": "Short description"
+    },
+    {
+      "type": "checkbox",
+      "id": "gallery",
+      "label": "Show product gallery",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "zoom",
+      "label": "Enable image zoom",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "fit",
+      "label": "Photo framing",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Fill frame"
+        },
+        {
+          "value": "contain",
+          "label": "Show whole image"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "checkbox",
+      "id": "rating",
+      "label": "Show supplied review rating",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Purchase options"
+    },
+    {
+      "type": "checkbox",
+      "id": "compare",
+      "label": "Show catalogue compare-at price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "savings",
+      "label": "Show catalogue savings",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "picker",
+      "label": "Variant selector",
+      "options": [
+        {
+          "value": "chips",
+          "label": "Buttons"
+        },
+        {
+          "value": "select",
+          "label": "Dropdown"
+        }
+      ],
+      "default": "chips"
+    },
+    {
+      "type": "checkbox",
+      "id": "swatches",
+      "label": "Show colour swatches on buttons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "quantity",
+      "label": "Allow custom quantity",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "bundles",
+      "label": "Enable offer cards",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "offer_heading",
+      "label": "Offer heading",
+      "default": "Choose your offer"
+    },
+    {
+      "type": "text",
+      "id": "single_title",
+      "label": "Standard offer label",
+      "default": "Single item"
+    },
+    {
+      "type": "text",
+      "id": "buy_text",
+      "label": "Buy button",
+      "default": "Buy now"
+    },
+    {
+      "type": "header",
+      "content": "Optional extra"
+    },
+    {
+      "type": "checkbox",
+      "id": "upsell",
+      "label": "Enable optional extra",
+      "default": false
+    },
+    {
+      "type": "product",
+      "id": "extra",
+      "label": "Extra product"
+    },
+    {
+      "type": "text",
+      "id": "extra_text",
+      "label": "Short benefit"
+    },
+    {
+      "type": "header",
+      "content": "Checkout information"
+    },
+    {
+      "type": "checkbox",
+      "id": "secure",
+      "label": "Show secure checkout note",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "payments",
+      "label": "Show enabled payment methods",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "delivery",
+      "label": "Delivery information"
+    },
+    {
+      "type": "text",
+      "id": "guarantee",
+      "label": "Guarantee information"
+    },
+    {
+      "type": "header",
+      "content": "Mobile purchase bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Show mobile purchase bar",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "sticky_mode",
+      "label": "When to show",
+      "options": [
+        {
+          "value": "after",
+          "label": "After the purchase button scrolls past"
+        },
+        {
+          "value": "outside",
+          "label": "Whenever purchase controls are out of view"
+        }
+      ],
+      "default": "after"
+    },
+    {
+      "type": "color",
+      "id": "sticky_bg",
+      "label": "Bar background",
+      "default": "#faf8f4"
+    },
+    {
+      "type": "color",
+      "id": "sticky_ink",
+      "label": "Bar text",
+      "default": "#231f1c"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "visible",
+          "label": "Show benefit",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Benefit"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "check-mark",
+              "label": "Check"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "truck",
+              "label": "Delivery"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ],
+          "default": "check-mark"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom icon"
+        }
+      ]
+    },
+    {
+      "type": "offer",
+      "name": "Bundle offer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Set of two"
+        },
+        {
+          "type": "select",
+          "id": "mode",
+          "label": "Pricing source",
+          "options": [
+            {
+              "value": "units",
+              "label": "Quantity of primary variant"
+            },
+            {
+              "value": "pack",
+              "label": "Separately priced catalogue pack"
+            }
+          ],
+          "default": "units"
+        },
+        {
+          "type": "range",
+          "id": "quantity",
+          "label": "Units for quantity offer",
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "type": "product",
+          "id": "pack",
+          "label": "Catalogue pack product"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Optional badge"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Optional image"
+        },
+        {
+          "type": "color",
+          "id": "fill",
+          "label": "Card background",
+          "default": "#faf8f4"
+        },
+        {
+          "type": "color",
+          "id": "border",
+          "label": "Card border",
+          "default": "#c8beb2"
+        }
+      ],
+      "limit": 5
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wantify product hero",
+      "category": "Wantify"
+    }
+  ]
+}
+{% endschema %}
