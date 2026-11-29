@@ -1,0 +1,30 @@
+{% if section.settings.notice != blank %}
+  <div class="wf-notice">{{ section.settings.notice | escape }}</div>
+{% endif %}
+<header class="wf-wrap wf-mast">
+  {% capture mark %}
+    {% if settings.logo %}
+      {{ settings.logo | image_url: width: 600 | image_tag: widths: '100, 200, 300, 600', style: 'max-width:100%;height:auto', width: settings.logo_width, alt: shop.name }}
+    {% else %}{{ settings.wf_wordmark | default: shop.name | escape }}{% endif %}
+  {% endcapture %}
+  {% if request.page_type == 'index' %}
+    <a class="wf-mark" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">{{ mark }}</a>
+    <nav aria-label="Store"><a href="{{ routes.all_products_collection_url }}">Shop all</a><a href="#wantify-service">Customer care</a></nav>
+  {% else %}
+    <span class="wf-mark">{{ mark }}</span>
+  {% endif %}
+</header>
+
+{% schema %}
+{
+  "name": "Wantify brand header",
+  "settings": [
+    {
+      "type": "text",
+      "id": "notice",
+      "label": "Announcement",
+      "default": "Thoughtful finds for everyday life"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,57 @@
+{
+  "layout": "wantify",
+  "sections": {
+    "hero": {
+      "type": "wantify-purchase",
+      "blocks": {
+        "pair": {
+          "type": "offer",
+          "settings": {
+            "title": "Set of two",
+            "quantity": 2
+          }
+        },
+        "trio": {
+          "type": "offer",
+          "settings": {
+            "title": "Set of three",
+            "quantity": 3
+          }
+        }
+      },
+      "block_order": [
+        "pair",
+        "trio"
+      ]
+    },
+    "story": {
+      "type": "wantify-story",
+      "settings": {
+        "label": "Product details",
+        "heading": "A closer look",
+        "body": "{{ product.description }}"
+      }
+    },
+    "faq": {
+      "type": "wantify-details",
+      "disabled": true,
+      "settings": {
+        "heading": "Questions, answered"
+      }
+    },
+    "cta": {
+      "type": "wantify-story",
+      "settings": {
+        "heading": "Make your selection",
+        "cta": "Choose your offer",
+        "color_scheme": "scheme-2"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "story",
+    "faq",
+    "cta"
+  ]
+}

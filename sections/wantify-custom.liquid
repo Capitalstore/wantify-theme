@@ -1,0 +1,85 @@
+<div class="wf-band wf-colour-{{ section.settings.color_scheme }}" style="--wf-space:{{ section.settings.space }}px"><div {% unless section.settings.full %}class="wf-wrap"{% endunless %}>
+{% for block in section.blocks %}
+  <div class="wf-custom" id="wf-code-{{ section.id }}-{{ block.id }}" {{ block.shopify_attributes }}>
+    {% if block.settings.css != blank %}
+      <style>@scope (#wf-code-{{ section.id }}-{{ block.id }}) { {{ block.settings.css }} }</style>
+    {% endif %}
+    {% case block.type %}{% when 'liquid' %}{{ block.settings.code }}{% when 'html' %}{{ block.settings.html }}{% endcase %}
+  </div>
+{% endfor %}</div></div>
+
+{% schema %}
+{
+  "tag": "section",
+  "class": "wf-module",
+  "name": "Wantify custom landing",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full",
+      "label": "Full width",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "space",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 44,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "code",
+          "label": "HTML and Shopify Liquid"
+        },
+        {
+          "type": "textarea",
+          "id": "css",
+          "label": "Scoped CSS rules"
+        }
+      ]
+    },
+    {
+      "type": "html",
+      "name": "Custom HTML",
+      "settings": [
+        {
+          "type": "html",
+          "id": "html",
+          "label": "HTML content"
+        },
+        {
+          "type": "textarea",
+          "id": "css",
+          "label": "Scoped CSS rules"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wantify custom landing",
+      "blocks": [
+        {
+          "type": "liquid"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

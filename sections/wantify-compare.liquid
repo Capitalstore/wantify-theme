@@ -1,0 +1,86 @@
+{% if section.blocks.size > 0 or request.design_mode %}<div class="wf-band wf-colour-{{ section.settings.color_scheme }}" style="--wf-space:{{ section.settings.space }}px"><div class="wf-wrap">
+  {% if section.settings.label != blank %}<p class="wf-kicker">{{ section.settings.label | escape }}</p>{% endif %}
+{% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}<table class="wf-table"><thead><tr><th scope="col">{{ section.settings.feature | escape }}</th><th scope="col">{{ section.settings.first | default: product.title | escape }}</th><th scope="col">{{ section.settings.second | escape }}</th></tr></thead><tbody>
+  {% for block in section.blocks %}<tr {{ block.shopify_attributes }}><th scope="row">{{ block.settings.name | escape }}</th><td>{{ block.settings.first | escape }}</td><td>{{ block.settings.second | escape }}</td></tr>{% endfor %}
+  </tbody></table></div></div>{% endif %}
+
+{% schema %}
+{
+  "tag": "section",
+  "class": "wf-module",
+  "name": "Wantify comparison",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Section label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "feature",
+      "label": "Feature column",
+      "default": "Feature"
+    },
+    {
+      "type": "text",
+      "id": "first",
+      "label": "First column"
+    },
+    {
+      "type": "text",
+      "id": "second",
+      "label": "Second column",
+      "default": "Alternative"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "space",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 44,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Comparison row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Feature"
+        },
+        {
+          "type": "text",
+          "id": "first",
+          "label": "First value"
+        },
+        {
+          "type": "text",
+          "id": "second",
+          "label": "Second value"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wantify · Comparison table"
+    }
+  ]
+}
+{% endschema %}

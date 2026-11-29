@@ -1,0 +1,5 @@
+{% if shop.enabled_payment_types.size > 0 %}
+<ul class="wf-payments" aria-label="Accepted payment methods" role="list">
+  {% for method in shop.enabled_payment_types %}<li>{{ method | payment_type_svg_tag }}</li>{% endfor %}
+</ul>
+{% endif %}

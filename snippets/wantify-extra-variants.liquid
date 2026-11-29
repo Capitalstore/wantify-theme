@@ -1,0 +1,13 @@
+{% doc %}
+  Catalogue options for an accessory or fixed pack.
+  @param {product} item - Related catalogue product.
+  @param {string} label - Accessible selector label.
+{% enddoc %}
+<label class="wf-extra-pick"{% if item.has_only_default_variant %} hidden{% endif %}>{{ label | escape }}
+  <select data-extra-variant>
+    {% for variation in item.variants limit: 250 %}
+      {% capture record %}{% render 'wantify-variant-data', variant: variation %}{% endcapture %}
+      <option value="{{ variation.id }}" data-variant="{{ record | strip_newlines | escape }}"{% if variation.id == item.selected_or_first_available_variant.id %} selected{% endif %}{% unless variation.available %} disabled{% endunless %}>{{ variation.title | escape }} · {{ variation.price | money_with_currency }}</option>
+    {% endfor %}
+  </select>
+</label>

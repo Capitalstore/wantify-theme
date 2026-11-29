@@ -1,0 +1,76 @@
+<section class="wf-colour-{{ section.settings.color_scheme }} wf-home">
+  <div class="wf-wrap wf-home-grid">
+    <div class="wf-home-copy">
+      {% if section.settings.eyebrow != blank %}<p class="wf-kicker">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+      <h1 class="wf-display">{{ section.settings.title | escape | newline_to_br }}</h1>
+      <p class="wf-lead">{{ section.settings.text | escape }}</p>
+      <a class="wf-btn" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.cta | escape }} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="wf-home-photo">
+      {% if section.settings.image %}
+        {{ section.settings.image | image_url: width: 1800 | image_tag: widths: '440, 680, 960, 1280, 1800', sizes: '(min-width: 800px) 57vw, 100vw', fetchpriority: 'high', loading: 'eager' }}
+      {% else %}
+        <img src="{{ 'wantify-still-life.webp' | asset_url }}" srcset="{{ 'wantify-still-life-small.webp' | asset_url }} 770w, {{ 'wantify-still-life.webp' | asset_url }} 1536w" sizes="(min-width: 800px) 57vw, 100vw" width="1536" height="1024" fetchpriority="high" alt="A cream table lamp in the afternoon light">
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Wantify home hero",
+  "limit": 1,
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Collection label",
+      "default": "The everyday edit"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "Headline",
+      "default": "Discover something better."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Introduction",
+      "default": "A considered selection of practical pieces for everyday living."
+    },
+    {
+      "type": "text",
+      "id": "cta",
+      "label": "Button text",
+      "default": "Explore our picks"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Campaign photograph"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wantify home hero"
+    }
+  ]
+}
+{% endschema %}

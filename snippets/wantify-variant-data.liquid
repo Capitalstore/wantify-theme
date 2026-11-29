@@ -1,0 +1,16 @@
+{% doc %}
+  Checkout data for one catalogue variant. Liquid prices use Shopify money units.
+  @param {variant} variant - Selected merchandise.
+{% enddoc %}
+{
+  "id": {{ variant.id | append: '' | json }},
+  "available": {% if variant.available and variant.requires_selling_plan != true %}true{% else %}false{% endif %},
+  "price": {{ variant.price | default: 0 | json }},
+  "compare": {{ variant.compare_at_price | default: 0 | json }},
+  "min": {{ variant.quantity_rule.min | default: 1 | json }},
+  "step": {{ variant.quantity_rule.increment | default: 1 | json }},
+  "max": {{ variant.quantity_rule.max | json }},
+  "stock": {% if variant.inventory_management != blank and variant.inventory_policy == 'deny' %}{{ variant.inventory_quantity | at_least: 0 | json }}{% else %}null{% endif %},
+  "media": {{ variant.featured_media.id | append: '' | json }},
+  "breaks": [{% for tier in variant.quantity_price_breaks %}{"min":{{ tier.minimum_quantity }},"price":{{ tier.price }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
+}

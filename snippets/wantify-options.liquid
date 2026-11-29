@@ -1,0 +1,19 @@
+{% doc %}
+  Server-resolved option values support catalogues beyond the Liquid variants array.
+  @param {product} item - Primary product.
+{% enddoc %}
+<div data-options>
+  {% unless item.has_only_default_variant %}
+    {% for option in item.options_with_values %}
+      <fieldset class="wf-field"><legend>{{ option.name | escape }}</legend><div class="wf-chips">
+        {% for value in option.values %}
+          <label class="wf-chip">
+            <input type="radio" name="option-{{ section.id }}-{{ option.position }}" value="{{ value.id }}" data-option{% if value.selected %} checked{% endif %}>
+            <span>{% if value.swatch.image %}{{ value.swatch.image | image_url: width: 60 | image_tag: width: 18, height: 18, alt: '' }}{% elsif value.swatch.color %}<i style="background:rgb({{ value.swatch.color.rgb }})"></i>{% endif %}{{ value | escape }}</span>
+          </label>
+        {% endfor %}
+      </div></fieldset>
+    {% endfor %}
+  {% endunless %}
+  <script type="application/json" data-main-variant>{% render 'wantify-variant-data', variant: item.selected_or_first_available_variant %}</script>
+</div>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if settings.favicon %}<link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32 }}">{% endif %}
+    <title>{{ page_title | escape }}{% unless page_title contains shop.name %} – {{ shop.name | escape }}{% endunless %}</title>
+    {% if page_description %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
+    {% render 'meta-tags' %}
+    {% render 'wantify-standard-events' %}
+    {{ content_for_header }}
+    {% style %}
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      :root {
+        --wf-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --wf-heading: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+        --wf-heading-weight: {{ settings.type_header_font.weight }};
+        --wf-heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+        --wf-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+        --wf-width: {{ settings.page_width }}px;
+        --wf-gutter: {{ settings.wf_gutter }}px;
+        --wf-radius: {{ settings.card_corner_radius }}px;
+        --wf-button-radius: {{ settings.buttons_radius }}px;
+        --wf-border: {{ settings.buttons_border_thickness }}px;
+      }
+      {% for scheme in settings.color_schemes %}
+        {% if forloop.first %}:root,{% endif %}.wf-colour-{{ scheme.id }} {
+          --wf-bg: {{ scheme.settings.background }};
+          --wf-ink: {{ scheme.settings.text }};
+          --wf-accent: {{ scheme.settings.button }};
+          --wf-on-accent: {{ scheme.settings.button_label }};
+        }
+      {% endfor %}
+    {% endstyle %}
+    {{ 'wantify.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'product' %}
+      <script src="{{ 'wantify-purchase.js' | asset_url }}" type="module"></script>
+    {% endif %}
+  </head>
+  <body class="wf-site">
+    <a class="wf-skip" href="#MainContent">{{ 'accessibility.skip_to_text' | t }}</a>
+    {% section 'wantify-brand' %}
+    <main id="MainContent" tabindex="-1" data-template="{{ template.name }}">{{ content_for_layout }}</main>
+    {% section 'wantify-service' %}
+  </body>
+</html>
