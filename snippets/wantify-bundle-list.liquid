@@ -1,0 +1,33 @@
+{% doc %}
+  @param {object} offers - Ordered offer blocks.
+  @param {string} title - Merchant's selector heading.
+  @param {product} item - Current product.
+{% enddoc %}
+<fieldset class="w3-offers"><legend>{{ title | escape }}</legend>
+  {% for offer in offers %}{% assign opt = offer.settings %}
+    <div class="w3-offer" data-card data-count="{{ opt.units }}" data-savings="{{ opt.savings }}" data-percent="{{ opt.percent }}" data-code="{{ opt.code | strip | escape }}" data-id="{{ offer.id }}" style="{% if opt.fill != blank %}--w3-card:{{ opt.fill }};{% endif %}{% if opt.line != blank %}--w3-border:{{ opt.line }};{% endif %}{% if opt.ink != blank %}--w3-card-ink:{{ opt.ink }};{% endif %}" {{ offer.shopify_attributes }}>
+      <label><input type="radio" name="offer-{{ section.id }}" data-offer value="{{ offer.id }}" {% if forloop.first %}checked{% endif %}>{% if opt.image %}{{ opt.image | image_url: width: 96 | image_tag: loading: 'lazy', width: 34, height: 34, alt: '' }}{% endif %}<span class="w3-offer-copy"><strong>{{ opt.title | escape }}<span data-discount></span></strong><small data-unit></small></span><span class="w3-offer-cost"><b data-card-price></b><del data-reference hidden></del></span></label>
+      {% if opt.badge != blank %}<span class="w3-offer-badge">{{ opt.badge | escape }}</span>{% endif %}
+      {% if opt.mixed and item.has_only_default_variant == false and opt.units > 1 %}
+        <div class="w3-picks" data-picks hidden>
+          {% for index in (1..opt.units) %}
+            {% if item.variants_count <= 50 %}
+              <label>{{ 'wantify.landing.item' | t }} {{ index }}
+                <select data-item>{% for variant in item.variants %}<option value="{{ variant.id }}" {% if variant.id == item.selected_or_first_available_variant.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>{{ variant.title | escape }}</option>{% endfor %}</select>
+              </label>
+            {% else %}
+              <fieldset data-slot>
+                <legend>{{ 'wantify.landing.item' | t }} {{ index }}</legend>
+                {% for option in item.options_with_values %}
+                  <label>{{ option.name | escape }}
+                    <select data-slot-option>{% for value in option.values %}<option value="{{ value.id }}"{% if value.selected %} selected{% endif %}>{{ value | escape }}</option>{% endfor %}</select>
+                  </label>
+                {% endfor %}
+              </fieldset>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</fieldset>

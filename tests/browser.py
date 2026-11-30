@@ -78,7 +78,7 @@ async def run():
         total = page.locator('[data-total]')
         await expect(buy).to_be_enabled()
         await expect(total).to_have_text('£29.95 GBP')
-        await expect(page.locator('[href="/"], .wf-mast [href*="/cart"], .wf-mast [href*="/collections"]')).to_have_count(0)
+        await expect(page.locator('wantify-purchase [href="/"], wantify-purchase [href*="/cart"], wantify-purchase [href*="/collections"]')).to_have_count(0)
         await expect(page.locator('h1')).to_have_count(1)
         await expect(page.locator('.wf-benefit')).to_have_count(3)
         await expect(page.locator('.wf-rating')).to_have_count(0)

@@ -1,0 +1,1470 @@
+{% liquid
+  assign cfg = section.settings
+  assign current = product.selected_or_first_available_variant
+  assign rating = product.metafields.reviews.rating.value
+  assign reviews = product.metafields.reviews.rating_count.value
+  assign offers = section.blocks | where: 'type', 'offer'
+  assign needs_catalogue = false
+  for offer in offers
+    if offer.settings.mixed and offer.settings.units > 1
+      assign needs_catalogue = true
+      break
+    endif
+  endfor
+%}
+{% style %}{{ cfg.font | font_face: font_display: 'swap' }}{% endstyle %}
+<product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
+<wf-landing id="wantify-purchase" class="w3{% if cfg.motion %} w3-motion{% endif %}" data-section="{{ section.id }}" data-currency="{{ cart.currency.iso_code | default: localization.country.currency.iso_code }}" data-country="{{ localization.country.iso_code }}" data-language="{{ request.locale.iso_code }}" data-action="{{ cfg.action }}" data-add="{{ routes.cart_add_url }}.js" data-cart="{{ routes.cart_url }}" data-selling-plan="{{ product.requires_selling_plan }}" data-default="{{ cfg.default_offer }}"
+style="--w3-width:{{ cfg.width }}px;--w3-gutter:{{ cfg.gutter }}px;--w3-gap:{{ cfg.gap }}px;--w3-top:{{ cfg.top }}px;--w3-bottom:{{ cfg.bottom }}px;--w3-bg:{{ cfg.background }};--w3-paint:{{ cfg.gradient | default: cfg.background }};--w3-ink:{{ cfg.ink }};--w3-muted:{{ cfg.muted }};--w3-accent:{{ cfg.accent }};--w3-font:{{ cfg.font.family | default: settings.type_body_font.family }},sans-serif;--w3-weight:{{ cfg.weight }};--w3-mobile:{{ cfg.title_mobile }}px;--w3-desktop:{{ cfg.title_desktop }}px;--w3-body:{{ cfg.body_size }}px;--w3-align:{{ cfg.align }};--w3-radius:{{ cfg.card_radius }}px;--w3-card:{{ cfg.card }};--w3-selected:{{ cfg.selected }};--w3-border:{{ cfg.border }};--w3-selected-line:{{ cfg.selected_border }};--w3-card-ink:{{ cfg.card_ink }}">
+  <script type="application/json" data-base>{% render 'wantify-variant-data', variant: current %}</script>
+  <script type="application/json" data-copy>{ {% assign keys = 'buy,save,each,average,single,unavailable,checking,changed,network,stock,discount,cart_review,view_cart,retry,editor' | split: ',' %}{% for key in keys %}{% assign path = key | prepend: 'wantify.landing.' %}{{ key | json }}: {{ path | t | json }}{% unless forloop.last %},{% endunless %}{% endfor %} }</script>
+  {% if cfg.bundles and needs_catalogue and product.variants_count <= 50 %}<script type="application/json" data-catalogue>[{% for variant in product.variants %}{% render 'wantify-variant-data', variant: variant %}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>{% endif %}
+  {% assign panel = '' %}
+  {% for block in section.blocks %}
+    {% assign opts = block.settings %}
+    {% assign prev_idx = forloop.index0 | minus: 1 %}{% assign next_idx = forloop.index0 | plus: 1 %}
+    {% assign prior = section.blocks[prev_idx] %}{% assign following = section.blocks[next_idx] %}
+    {% capture content %}
+      {% case block.type %}
+      {% when 'media' %}
+        <div class="w3-stage w3-{{ opts.visibility }}" style="--order:{{ forloop.index }};--w3-frame:var(--ratio-{{ opts.mobile }});--w3-wide-frame:var(--ratio-{{ opts.desktop }});--w3-fit:{{ opts.fit }};--w3-image-radius:{{ opts.radius }}px;--ratio-natural:{{ product.featured_image.aspect_ratio | default: 1.5 }}" {{ block.shopify_attributes }}>
+          {% render 'wantify-gallery', item: product, zoom: opts.zoom, landing: true, badge: opts.badge, shortcut: opts.video_shortcut %}
+        </div>
+      {% when 'rating' %}
+        {% if rating != blank and reviews > 0 %}<div class="w3-rating"><span aria-hidden="true" style="--rating:{{ rating.rating | times: 100.0 | divided_by: rating.scale_max }}%">★★★★★</span><strong>{{ rating.rating }} / {{ rating.scale_max }}</strong> ({{ reviews }} {{ 'wantify.interface.reviews' | t }})</div>{% endif %}
+      {% when 'title' %}<h1>{{ opts.text | default: product.title | escape }}</h1>
+      {% when 'subtitle' %}{% assign subtitle = opts.text | default: product.metafields.wantify.summary.value %}{% if subtitle != blank %}<p class="w3-subtitle">{{ subtitle | escape | newline_to_br }}</p>{% endif %}
+      {% when 'price' %}<div class="w3-price"><strong data-price>{{ current.price | money }}</strong>{% if opts.compare %}<del data-compare hidden></del>{% endif %}{% if opts.savings %}<span data-saving hidden></span>{% endif %}</div>
+      {% when 'benefit' %}
+        {% assign key = opts.source %}{% assign benefit = opts.text | default: product.metafields.wantify[key].value %}
+        {% if benefit != blank %}<div class="w3-benefit w3-{{ opts.visibility }}" {{ block.shopify_attributes }}>{% if opts.image %}{{ opts.image | image_url: width: 80 | image_tag: width: 25, height: 25, loading: 'lazy', alt: '' }}{% else %}{% render 'icon-accordion', icon: opts.icon %}{% endif %}<span>{{ benefit | escape }}</span></div>{% endif %}
+      {% when 'variants' %}
+        {% render 'wantify-options', item: product %}
+        {% if opts.guide or product.metafields.wantify.size_guide.value != blank %}<details class="w3-guide"><summary>{{ 'wantify.interface.size_guide' | t }}</summary>{% if product.metafields.wantify.size_guide.value != blank %}{{ product.metafields.wantify.size_guide | metafield_tag }}{% else %}{{ opts.guide.content }}{% endif %}</details>{% endif %}
+      {% when 'bundles' %}
+        {% if cfg.bundles and offers.size > 0 %}{% render 'wantify-bundle-list', offers: offers, title: opts.title, item: product %}{% endif %}
+      {% when 'quantity' %}
+        {% assign selectors = section.blocks | where: 'type', 'bundles' %}
+        {% unless cfg.bundles and offers.size > 0 and selectors.size > 0 %}{% if cfg.quantity %}<label class="w3-quantity">{{ 'wantify.interface.quantity' | t }} <input type="number" data-units min="{{ current.quantity_rule.min | default: 1 }}" step="{{ current.quantity_rule.increment | default: 1 }}" value="{{ current.quantity_rule.min | default: 1 }}"></label>{% endif %}{% endunless %}
+      {% when 'extra' %}
+        {% assign accessory = opts.item %}
+        {% if opts.enabled and accessory != blank and accessory.variants_count <= 250 and accessory.requires_selling_plan != true %}
+          <div class="w3-extra"><label>
+            <input type="checkbox" data-extra>
+            {% if accessory.featured_image %}{{ accessory.featured_image | image_url: width: 120 | image_tag: width: 44, height: 44, loading: 'lazy', alt: '' }}{% endif %}
+            <span><strong>{{ opts.text | default: accessory.title | escape }}</strong>{% if opts.benefit != blank %}<small>{{ opts.benefit | escape }}</small>{% endif %}</span>
+            <span class="w3-extra-price"><b data-extra-price>{{ accessory.selected_or_first_available_variant.price | money }}</b><del data-extra-compare hidden></del></span>
+          </label>{% render 'wantify-extra-variants', item: accessory, label: accessory.title %}</div>
+        {% endif %}
+      {% when 'purchase' %}
+        {% assign label = opts.label %}{% if label == blank %}{% if cfg.action == 'cart' %}{% assign label = 'wantify.interface.add_cart' | t %}{% else %}{% assign label = 'wantify.landing.buy' | t %}{% endif %}{% endif %}
+        <button class="w3-buy" type="button" data-buy disabled style="--height:{{ opts.height }}px;--radius:{{ opts.radius }}px;--fill:{{ opts.fill }};--text:{{ opts.text_color }}"><span>{{ label | escape }}</span><span aria-hidden="true">–</span><b data-total>{{ current.price | money }}</b>{% if opts.arrow %}<span class="w3-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>{% endif %}</button>
+        {% if cfg.second_cart and cfg.action == 'checkout' %}<button class="w3-secondary" type="button" data-add-cart disabled>{{ 'wantify.interface.add_cart' | t }}</button>{% endif %}
+      {% when 'secure' %}<div class="w3-secure">{{ 'icon-lock.svg' | inline_asset_content }} {{ 'wantify.interface.secure' | t }}</div>
+      {% when 'payments' %}{% render 'wantify-payments' %}
+      {% when 'service' %}{% if opts.delivery != blank %}<p class="w3-service">{{ 'icon-truck.svg' | inline_asset_content }}{{ opts.delivery | escape }}</p>{% endif %}{% if opts.returns != blank %}<p class="w3-service">{{ 'icon-return.svg' | inline_asset_content }}{{ opts.returns | escape }}</p>{% endif %}
+      {% when '@app' %}{% render block %}
+      {% endcase %}
+    {% endcapture %}
+    {% assign content = content | strip %}
+    {% if block.type == 'media' %}{% assign stage = content %}
+    {% elsif block.type == 'benefit' %}
+      {% if forloop.first or prior.type != 'benefit' %}{% assign benefits = '' %}{% assign benefit_order = forloop.index %}{% endif %}
+      {% assign benefits = benefits | append: content %}
+      {% if following.type != 'benefit' or forloop.last %}{% if benefits != blank %}{% capture group %}<div class="w3-benefits" style="--order:{{ benefit_order }}">{{ benefits }}</div>{% endcapture %}{% assign panel = panel | append: group %}{% endif %}{% endif %}
+    {% elsif content != blank %}
+      {% capture component %}<div class="w3-block w3-block-{{ block.type }} w3-{{ opts.visibility }}" style="--order:{{ forloop.index }};margin-block:{{ opts.margin_top | default: 0 }}px {{ opts.margin_bottom | default: 0 }}px" {{ block.shopify_attributes }}>{{ content }}</div>{% endcapture %}{% assign panel = panel | append: component %}
+    {% endif %}
+  {% endfor %}
+  <div class="w3-layout" id="wantify-choices" tabindex="-1">{{ stage }}<div class="w3-panel">{{ panel }}<p data-status class="w3-status" role="status" aria-live="polite"></p><noscript>{{ 'wantify.interface.js_required' | t }}</noscript></div></div>
+  {% assign buttons = section.blocks | where: 'type', 'purchase' %}{% assign purchase = buttons.first %}
+  {% if cfg.sticky != 'off' and purchase %}<aside data-sticky data-mode="{{ cfg.sticky }}" class="w3-sticky" hidden style="--bar:{{ cfg.sticky_bg }};--bar-ink:{{ cfg.sticky_text }};--radius:{{ cfg.sticky_radius }}px;--fill:{{ purchase.settings.fill }};--text:{{ purchase.settings.text_color }}">{% if cfg.sticky_image and product.featured_image %}{{ current.featured_media.preview_image | default: product.featured_image | image_url: width: 110 | image_tag: width: 40, height: 40, loading: 'lazy', alt: '' }}{% endif %}<div><b>{{ product.title | escape }}</b><span data-sticky-price></span></div><button data-sticky-buy class="w3-buy" type="button" disabled>{{ cfg.sticky_label | default: label | escape }}{% if purchase.settings.arrow %}<span class="w3-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>{% endif %}</button></aside>{% endif %}
+</wf-landing>
+<script type="application/ld+json">{{ product | structured_data }}</script>
+</product-component>
+
+{% schema %}
+{
+  "name": "Wantify landing hero",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "label": "Maximum page width",
+      "min": 960,
+      "max": 1680,
+      "step": 40,
+      "default": 1320,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gutter",
+      "label": "Mobile content inset",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Spacing between blocks",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "default": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Information alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "Start"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        },
+        {
+          "value": "end",
+          "label": "End"
+        }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color_background",
+      "id": "gradient",
+      "label": "Optional background gradient"
+    },
+    {
+      "type": "color",
+      "id": "ink",
+      "label": "Text",
+      "default": "#191919"
+    },
+    {
+      "type": "color",
+      "id": "muted",
+      "label": "Secondary text",
+      "default": "#56514D"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent",
+      "default": "#865125"
+    },
+    {
+      "type": "checkbox",
+      "id": "motion",
+      "label": "Enable subtle transitions",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "font",
+      "label": "Product typography",
+      "default": "inter_n4"
+    },
+    {
+      "type": "range",
+      "id": "title_mobile",
+      "label": "Mobile title size",
+      "min": 22,
+      "max": 48,
+      "step": 1,
+      "default": 29,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "title_desktop",
+      "label": "Desktop title size",
+      "min": 30,
+      "max": 68,
+      "step": 1,
+      "default": 48,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "weight",
+      "label": "Title weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body size",
+      "min": 13,
+      "max": 19,
+      "step": 1,
+      "default": 15,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Options and offers"
+    },
+    {
+      "type": "select",
+      "id": "picker",
+      "label": "Variant controls",
+      "options": [
+        {
+          "value": "buttons",
+          "label": "Buttons"
+        },
+        {
+          "value": "select",
+          "label": "Dropdowns"
+        }
+      ],
+      "default": "buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "swatches",
+      "label": "Use Shopify colour and image swatches",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "bundles",
+      "label": "Enable bundle offers",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "default_offer",
+      "label": "Initially selected offer position",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "quantity",
+      "label": "Show quantity when offers are disabled",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Offer corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "default": 10,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "card",
+      "label": "Card background",
+      "default": "#FAF9F7"
+    },
+    {
+      "type": "color",
+      "id": "selected",
+      "label": "Selected card background",
+      "default": "#F9EBDD"
+    },
+    {
+      "type": "color",
+      "id": "border",
+      "label": "Card border",
+      "default": "#DFDAD5"
+    },
+    {
+      "type": "color",
+      "id": "selected_border",
+      "label": "Selected card border",
+      "default": "#B9824F"
+    },
+    {
+      "type": "color",
+      "id": "card_ink",
+      "label": "Card text",
+      "default": "#191919"
+    },
+    {
+      "type": "header",
+      "content": "Purchase"
+    },
+    {
+      "type": "select",
+      "id": "action",
+      "label": "Primary purchase action",
+      "options": [
+        {
+          "value": "checkout",
+          "label": "Buy now"
+        },
+        {
+          "value": "cart",
+          "label": "Add to cart"
+        }
+      ],
+      "default": "checkout"
+    },
+    {
+      "type": "checkbox",
+      "id": "second_cart",
+      "label": "Show secondary Add to cart",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Sticky mobile purchase"
+    },
+    {
+      "type": "select",
+      "id": "sticky",
+      "label": "When to show",
+      "options": [
+        {
+          "value": "after",
+          "label": "After the main button scrolls past"
+        },
+        {
+          "value": "outside",
+          "label": "Whenever the button is outside the viewport"
+        },
+        {
+          "value": "off",
+          "label": "Hidden"
+        }
+      ],
+      "default": "after"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_image",
+      "label": "Show product thumbnail",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "sticky_bg",
+      "label": "Sticky bar background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "sticky_text",
+      "label": "Sticky bar text",
+      "default": "#181818"
+    },
+    {
+      "type": "range",
+      "id": "sticky_radius",
+      "label": "Sticky button radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "text",
+      "id": "sticky_label",
+      "label": "Sticky button text override"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "media",
+      "name": "Product gallery",
+      "settings": [
+        {
+          "type": "select",
+          "id": "mobile",
+          "label": "Mobile frame",
+          "options": [
+            {
+              "value": "wide",
+              "label": "Wide · 2.2:1"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape · 3:2"
+            },
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait · 4:5"
+            },
+            {
+              "value": "natural",
+              "label": "First image ratio"
+            }
+          ],
+          "default": "wide"
+        },
+        {
+          "type": "select",
+          "id": "desktop",
+          "label": "Desktop frame",
+          "options": [
+            {
+              "value": "wide",
+              "label": "Wide · 2.2:1"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape · 3:2"
+            },
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait · 4:5"
+            },
+            {
+              "value": "natural",
+              "label": "First image ratio"
+            }
+          ],
+          "default": "square"
+        },
+        {
+          "type": "select",
+          "id": "fit",
+          "label": "Image framing",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill frame"
+            },
+            {
+              "value": "contain",
+              "label": "Show whole image"
+            }
+          ],
+          "default": "cover"
+        },
+        {
+          "type": "range",
+          "id": "radius",
+          "label": "Gallery corners",
+          "min": 0,
+          "max": 48,
+          "step": 2,
+          "default": 14,
+          "unit": "px"
+        },
+        {
+          "type": "checkbox",
+          "id": "zoom",
+          "label": "Enable zoom",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Optional badge"
+        },
+        {
+          "type": "checkbox",
+          "id": "video_shortcut",
+          "label": "Show play button if a product video exists",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "rating",
+      "name": "Genuine customer rating",
+      "settings": [
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "title",
+      "name": "Product title",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Title override"
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "subtitle",
+      "name": "Short subtitle",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Subtitle override"
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "Variant price",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "compare",
+          "label": "Compare-at price",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "savings",
+          "label": "Show discount badge",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Benefit text"
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "Product metafield when empty",
+          "options": [
+            {
+              "value": "benefit_1",
+              "label": "wantify.benefit_1"
+            },
+            {
+              "value": "benefit_2",
+              "label": "wantify.benefit_2"
+            },
+            {
+              "value": "benefit_3",
+              "label": "wantify.benefit_3"
+            },
+            {
+              "value": "benefit_4",
+              "label": "wantify.benefit_4"
+            },
+            {
+              "value": "benefit_5",
+              "label": "wantify.benefit_5"
+            }
+          ],
+          "default": "benefit_1"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "box",
+              "label": "Box"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "lightning-bolt",
+              "label": "Lightning bolt"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "return",
+              "label": "Return"
+            },
+            {
+              "value": "check-mark",
+              "label": "Check mark"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ],
+          "default": "check-mark"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom icon"
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        }
+      ],
+      "limit": 5
+    },
+    {
+      "type": "variants",
+      "name": "Product options",
+      "settings": [
+        {
+          "type": "page",
+          "id": "guide",
+          "label": "Size guide page"
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "bundles",
+      "name": "Bundle selector",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Choose your bundle"
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "offer",
+      "name": "Bundle offer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Offer title",
+          "default": "Buy 1"
+        },
+        {
+          "type": "range",
+          "id": "units",
+          "label": "Units",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "percent",
+          "label": "Verified discount percentage",
+          "min": 0,
+          "max": 80,
+          "step": 1,
+          "default": 0,
+          "unit": "%"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "Matching Shopify product discount code"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Optional badge"
+        },
+        {
+          "type": "checkbox",
+          "id": "mixed",
+          "label": "Choose a variant per item",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "fill",
+          "label": "Custom background"
+        },
+        {
+          "type": "color",
+          "id": "line",
+          "label": "Custom border"
+        },
+        {
+          "type": "color",
+          "id": "ink",
+          "label": "Custom text colour"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Optional offer image"
+        },
+        {
+          "type": "select",
+          "id": "savings",
+          "label": "Savings label",
+          "options": [
+            {
+              "value": "percent",
+              "label": "Percentage"
+            },
+            {
+              "value": "money",
+              "label": "Amount"
+            },
+            {
+              "value": "both",
+              "label": "Amount and percentage"
+            }
+          ],
+          "default": "percent"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "quantity",
+      "name": "Manual quantity",
+      "settings": [
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "extra",
+      "name": "Optional accessory",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "enabled",
+          "label": "Enable accessory",
+          "default": true
+        },
+        {
+          "type": "product",
+          "id": "item",
+          "label": "Accessory product"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Accessory label"
+        },
+        {
+          "type": "text",
+          "id": "benefit",
+          "label": "Short benefit"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "purchase",
+      "name": "Purchase button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Button text override"
+        },
+        {
+          "type": "checkbox",
+          "id": "arrow",
+          "label": "Show arrow",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "height",
+          "label": "Button height",
+          "min": 44,
+          "max": 76,
+          "step": 2,
+          "default": 48,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 48,
+          "step": 2,
+          "default": 32,
+          "unit": "px"
+        },
+        {
+          "type": "color",
+          "id": "fill",
+          "label": "Background",
+          "default": "#101010"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text colour",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "secure",
+      "name": "Secure Checkout label",
+      "settings": [
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "payments",
+      "name": "Enabled payment methods",
+      "settings": [
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "service",
+      "name": "Delivery and returns",
+      "settings": [
+        {
+          "type": "text",
+          "id": "delivery",
+          "label": "Delivery information"
+        },
+        {
+          "type": "text",
+          "id": "returns",
+          "label": "Returns information"
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Show on",
+          "options": [
+            {
+              "value": "all",
+              "label": "All devices"
+            },
+            {
+              "value": "desktop",
+              "label": "Desktop only"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile and tablet only"
+            }
+          ],
+          "default": "all"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Additional top margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Additional bottom margin",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wantify landing hero",
+      "blocks": [
+        {
+          "type": "media",
+          "settings": {}
+        },
+        {
+          "type": "rating",
+          "settings": {}
+        },
+        {
+          "type": "title",
+          "settings": {}
+        },
+        {
+          "type": "subtitle",
+          "settings": {}
+        },
+        {
+          "type": "price",
+          "settings": {}
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "source": "benefit_1",
+            "icon": "box"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "source": "benefit_2",
+            "icon": "lightning-bolt"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "source": "benefit_3",
+            "icon": "leaf"
+          }
+        },
+        {
+          "type": "variants",
+          "settings": {}
+        },
+        {
+          "type": "bundles",
+          "settings": {}
+        },
+        {
+          "type": "offer",
+          "settings": {
+            "title": "Buy 1",
+            "units": 1
+          }
+        },
+        {
+          "type": "offer",
+          "settings": {
+            "title": "Buy 2",
+            "units": 2
+          }
+        },
+        {
+          "type": "offer",
+          "settings": {
+            "title": "Buy 3",
+            "units": 3
+          }
+        },
+        {
+          "type": "quantity",
+          "settings": {}
+        },
+        {
+          "type": "purchase",
+          "settings": {}
+        },
+        {
+          "type": "secure",
+          "settings": {}
+        },
+        {
+          "type": "payments",
+          "settings": {}
+        },
+        {
+          "type": "service",
+          "settings": {}
+        }
+      ]
+    }
+  ],
+  "limit": 1,
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  }
+}
+{% endschema %}

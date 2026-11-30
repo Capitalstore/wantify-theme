@@ -533,6 +533,30 @@
     }
   },
   "wantify": {
+    "landing": {
+      "buy": "Buy now",
+      "save": "Save",
+      "each": "each",
+      "average": "on average per item",
+      "single": "Standard price",
+      "unavailable": "Unavailable",
+      "checking": "Checking price…",
+      "changed": "Shopify returned a different price. Refresh the selection before buying.",
+      "network": "Could not confirm the price. Please try again.",
+      "stock": "Shopify could not confirm this selection and quantity.",
+      "discount": "The configured discount is unavailable for this selection.",
+      "cart_review": "Review the items and prices in your shopping cart before continuing.",
+      "view_cart": "View cart",
+      "retry": "Try again",
+      "editor": "Use the storefront preview to test this purchase.",
+      "item": "Item",
+      "demo": "Play product video",
+      "differences": "Show differences only",
+      "delivery": "Delivery information",
+      "returns": "Returns information",
+      "verified": "Reviews",
+      "saving": "Savings"
+    },
     "interface": {
       "choose_product_media": "Choose product media",
       "accepted_payments": "Accepted payment methods",

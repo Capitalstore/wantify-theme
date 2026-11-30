@@ -35,7 +35,7 @@ const filters = {
   stylesheet_tag: src => '<link rel="stylesheet" href="' + src + '">',
   font_face: font => font?.family === 'Inter' ? '@font-face{font-family:Inter;src:url(/fixture/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}' : '' , json: value => JSON.stringify(value ?? null),
   t: key => key.split('.').reduce((object, part) => object?.[part], translations) || key,
-  payment_type_svg_tag: name => '<span>' + escape(name) + '</span>',
+  payment_type_svg_tag: name => read('tests/media/payment/'+name+'.svg'),
   placeholder_svg_tag: () => '', video_tag: media => '<video controls playsinline preload="none" src="' + escape(media.sources[0].url) + '"></video>'
 };
 for (const [key, value] of Object.entries(filters)) engine.registerFilter(key, value);
@@ -99,7 +99,7 @@ const ctx = {
 };
 function section(type, config = {}, context = ctx, id = type) {
   const file = read('sections/' + type + '.liquid');
-  const markup = file.split('{% schema %}')[0];
+  const markup = file.split('{% schema %}')[0].replaceAll('{% style %}','<style>').replaceAll('{% endstyle %}','</style>');
   const schema = JSON.parse(file.split('{% schema %}')[1].split('{% endschema %}')[0]);
   const settings = (defs, overrides) => ({
     ...Object.fromEntries(defs.filter(x => x.id && x.default !== undefined).map(x => [x.id,x.default])), ...overrides
@@ -151,7 +151,7 @@ function page(name, context, template, changes={}, headerSettings={}) {
     .replace("{% render 'wantify-standard-events' %}",'');
   fs.writeFileSync(path.join(out,name+'.html'),render(shell,{...context,page_title:context.product?.title||'Wantify',content_for_layout:content}));
 }
-const productTemplate = json('templates/product.wantify.json');
+const productTemplate = json('templates/product.classic.json');
 const showcase = structuredClone(productTemplate);
 showcase.sections.faq.disabled = false;
 showcase.sections.faq.settings = {heading:'The finer details'};
@@ -174,7 +174,7 @@ page('home',{...ctx,request:{...ctx.request,page_type:'index'},template:{name:'i
 for (const v of [one,two,sold]) fs.writeFileSync(path.join(out,'variant-'+v.id+'.html'),section('wantify-purchase',heroConfig,{...ctx,product:productAt(v)},'hero'));
 fs.writeFileSync(path.join(out,'no-options.html'),section('wantify-purchase',{...heroConfig,settings:{...heroConfig.settings,upsell:false,bundles:false,quantity:false}},ctx,'hero'));
 
-const independent = json('templates/product.wantify.json');
+const independent = json('templates/product.classic.json');
 independent.order = ['story','hero'];
 page('second-product',{...ctx,product:{...extra,description:'Glazed stoneware.',media:[media(21,mugPhoto)]}},independent,{hero:{settings:{bundles:false,upsell:false,kicker:'Studio pottery',color_scheme:'scheme-2',picker:'select'}}});
 fs.writeFileSync(path.join(out,'dropdown.html'),section('wantify-purchase',{...heroConfig, settings:{...heroConfig.settings,picker:'select'}},ctx,'hero'));
@@ -184,11 +184,6 @@ fs.writeFileSync(path.join(out,'cart-size.html'),section('wantify-purchase',{...
 const filmed = productAt(one);
 filmed.media = [...base.media,{id:15,media_type:'video',preview_image:photo,sources:[{url:'/fixture/demo.webm'}]}];
 fs.writeFileSync(path.join(out,'with-video.html'),section('wantify-purchase',heroConfig,{...ctx,product:filmed},'hero'));
-if (process.argv[3]) {
-  const {renderDawn} = await import('./render-dawn.mjs');
-  renderDawn(path.resolve(process.argv[3]), out, ctx, filters);
-}
-
 // Both static-home and product-group headers render from the same section source.
 const menu = {links:[
   {title:'Living',url:'/collections/living',links:[{title:'Lighting',url:'/collections/lighting',links:[{title:'Table lamps',url:'/collections/table-lamps'}]}]},
@@ -206,5 +201,96 @@ for (const [name,options] of Object.entries({
   logo:{...fullHeader,header_preset:'logo'}, hidden:{...fullHeader,show_header:false}, overlay:{header_preset:'premium',menu,background:'transparent',sticky:true},
   custom:{menu,support_style:'text',support_label:'Studio support',support_url:'/pages/support',show_notice:false,notice:'Hidden',height_desktop:98,height_mobile:72,inset:24,padding_vertical:8}
 })) page('header-'+name,homeContext,homeTemplate,{}, {home:options});
-page('header-independent',headerContext,showcase,{hero:visualHero},{home:fullHeader,landing:{wordmark:'Studio',support_label:'Care'}});
+page('header-independent',headerContext,showcase,{hero:visualHero},{home:fullHeader,landing:{wordmark:'Studio',support_label:'Care',support_style:'text',hamburger:'off',cart:false,search:false,show_notice:false}});
 page('header-anonymous',{...homeContext,shop:{...homeContext.shop,name:'Atelier',customer_accounts_enabled:false},settings:{...ctx.settings,wf_wordmark:''}},homeTemplate,{}, {home:{account:true}});
+
+// The visual catalogue is illustrative. All storefront information comes through Shopify-shaped data.
+const studioPhoto={src:'/fixture/studio-lamp.webp',width:1700,height:774,aspect_ratio:2.196,alt:'Ivory dome lamp glowing on a walnut table'};
+const studioDetail={...studioPhoto,src:'/fixture/studio-detail.webp',alt:'Close view of the dome shade'};
+const finishes=['Sand','Graphite','Chalk'];
+const studioVariants=finishes.map((name,i)=>({
+  ...variant(801+i,name,i===1?3495:2995,i===2?0:18,i===1?4495:4995),
+  quantity_price_breaks:i===0?[{minimum_quantity:2,price:2396},{minimum_quantity:3,price:2097}]:[],
+  featured_media:media(i===1?12:11,i===1?studioDetail:studioPhoto)
+}));
+const movie={id:15,media_type:'video',preview_image:studioPhoto,sources:[{url:'/fixture/studio-demo.webm'}]};
+function studioProduct(index=0) {
+  const v=studioVariants[index];
+  return {...catalogue('The Studio Lamp',studioVariants,studioPhoto),id:4000,type:'Lighting',vendor:'Wantify',
+    description:'A shallow dome on a slender stem, finished with a circular base.',
+    selected_or_first_available_variant:v,media:[media(11,studioPhoto),media(12,studioDetail),movie],
+    metafields:{wantify:{summary:{value:'A sculptural table light with a soft glow and a warm brushed-metal stem.'},
+      benefit_1:{value:'Domed shade'},benefit_2:{value:'Warm finish'},benefit_3:{value:'Compact base'}}},
+    options_with_values:[{name:'Colour',position:1,selected_value:v.title,values:studioVariants.map((o,i)=>({
+      id:String(901+i),selected:i===index,swatch:{color:{rgb:['225,196,151','54,53,51','224,222,217'][i]}},toString(){return o.title;}
+    }))}]};
+}
+const design=json('templates/product.json');
+const hero=design.sections.hero;hero.settings={default_offer:2,sticky:'after'};
+hero.blocks.media.settings.badge='Studio collection';
+hero.blocks.offer2.settings.badge='Pair';
+hero.blocks.b1.settings.icon='box';hero.blocks.b2.settings.icon='lightning-bolt';hero.blocks.b3.settings.icon='leaf';
+design.sections.campaign.settings={image:{...studioPhoto,src:'/fixture/studio-detail.webp'},heading:'Light, in balance.',body:'<p>A closer look at the curved shade and brushed-metal finish.</p>',shade:45,height:260};
+design.sections.tiles={type:'wantify-mosaic',settings:{layout:'icons'},blocks:{a:{type:'tile',settings:{title:'Domed shade',icon:'box'}},b:{type:'tile',settings:{title:'Metal finish',icon:'lightning-bolt'}},c:{type:'tile',settings:{title:'Circular base',icon:'ruler'}}},block_order:['a','b','c']};
+design.sections.details.settings.heading='The finer details';
+design.sections.details.blocks={a:{type:'row',settings:{title:'Materials and finish',body:'<p>Warm metal with a smooth dome shade.</p>'}},b:{type:'row',settings:{title:'Choosing a set',body:'<p>Choose the quantity in the purchase panel.</p>'}}};design.sections.details.block_order=['a','b'];
+design.order.splice(2,0,'tiles');
+const studio={...headerContext,product:studioProduct(),shop:{...ctx.shop,enabled_payment_types:['visa','mastercard','paypal','amex']}};
+page('landing',studio,design);
+const functional=structuredClone(design);
+functional.sections.hero.blocks.offer2.settings={title:'Buy 2',units:2,mixed:true,percent:20,code:'STUDIO20',badge:'Pair'};
+functional.sections.hero.settings={default_offer:2,second_cart:true,sticky:'outside'};
+for (let i=0;i<3;i++) {
+  const context={...studio,product:studioProduct(i)};
+  fs.writeFileSync(path.join(out,'studio-variant-'+(901+i)+'.html'),section('wantify-landing',functional.sections.hero,context,'hero'));
+}
+page('bundle-test',studio,functional);
+const accessorised=structuredClone(design);
+accessorised.sections.hero.blocks.extra={type:'extra',settings:{
+  item:{...extra,variants:[{...mug,compare_at_price:1595}],selected_or_first_available_variant:{...mug,compare_at_price:1595}},
+  benefit:'Glazed stoneware.'}};
+accessorised.sections.hero.blocks.offer2.settings.savings='both';
+accessorised.sections.hero.blocks.offer2.settings.image=studioPhoto;
+accessorised.sections.hero.block_order.splice(accessorised.sections.hero.block_order.indexOf('buy'),0,'extra');
+page('accessory',studio,accessorised);
+// 501 real combinations in the fixture exercise section-based per-unit selectors.
+function largeProduct(index=0, size=0) {
+  const product=studioProduct(index);
+  product.variants=Array.from({length:167},(_,s)=>studioVariants.map((v,i)=>({
+    ...v,id:s ? 10000+s*3+i : v.id,title:finishes[i]+' / '+(s+1)
+  }))).flat();
+  product.variants_count=product.variants.length;
+  product.selected_or_first_available_variant=product.variants[size*3+index];
+  product.options_with_values.push({name:'Size',position:2,selected_value:String(size+1),
+    values:Array.from({length:167},(_,s)=>({id:String(4000+s),selected:s===size,toString(){return String(s+1);}}))});
+  return product;
+}
+page('large-mixed',{...studio,product:largeProduct()},functional);
+for (const [index,size] of [[0,0],[1,0],[1,1],[2,0]]) {
+  const context={...studio,product:largeProduct(index,size)};
+  fs.writeFileSync(path.join(out,'studio-variant-'+[901+index,4000+size].join(',')+'.html'),section('wantify-landing',functional.sections.hero,context,'hero'));
+}
+const manual=structuredClone(design);
+manual.sections.hero.settings={bundles:false,quantity:true,action:'cart',sticky:'off'};
+page('manual',studio,manual);
+const editorial=structuredClone(design);
+editorial.sections.hero.block_order=editorial.sections.hero.block_order.filter(id=>id!=='title');
+editorial.sections.hero.block_order.unshift('title');
+editorial.sections.hero.blocks.bundles.settings.visibility='desktop';
+editorial.sections.hero.settings.default_offer=3;
+editorial.sections.table={type:'wantify-compare',settings:{heading:'Compare finishes'},blocks:{
+  same:{type:'row',settings:{name:'Shape',first:'Dome',second:'Dome'}},
+  diff:{type:'row',settings:{name:'Finish',first:'Sand',second:'Graphite'}}},block_order:['same','diff']};
+editorial.sections.films={type:'wantify-films',settings:{heading:'In use',carousel:true},blocks:{
+  one:{type:'film',settings:{clip:movie,caption:'Front view'}},two:{type:'film',settings:{clip:movie,caption:'Close view'}}},block_order:['one','two']};
+editorial.order.splice(2,0,'table','films');
+page('editorial',studio,editorial);
+
+if (process.argv[3]) {
+  const {renderDawn} = await import('./render-dawn.mjs');
+  if (process.argv.includes('--landing')) {
+    studio.product.featured_media=studio.product.media[0];
+    studio.product.images=studio.product.media.filter(m=>m.media_type==='image').map(m=>m.preview_image);
+  }
+  renderDawn(path.resolve(process.argv[3]), out, process.argv.includes('--landing') ? studio : ctx, filters);
+}

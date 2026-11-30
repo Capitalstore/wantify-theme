@@ -1,0 +1,169 @@
+{% liquid
+  assign cfg = section.settings
+  assign photo = cfg.image
+  if photo == blank and cfg.use_product
+    assign photo = product.media[1].preview_image | default: product.featured_image
+  endif
+%}
+{% if photo or cfg.clip or request.design_mode %}
+<div class="w3-module w3-{{ cfg.visibility }}" style="--space:{{ cfg.space }}px;--module-width:{{ cfg.width }}px;">
+  <div class="w3-scene" style="--height:{{ cfg.height }}px;--scene-radius:{{ cfg.radius }}px;--scene-colour:{{ cfg.ink }};--shade:{{ cfg.shade | divided_by: 100.0 }}">
+    {% if cfg.clip %}{{ cfg.clip | video_tag: controls: true, playsinline: true, preload: 'none', image_size: '1500x' }}
+    {% elsif photo %}{{ photo | image_url: width: 1800 | image_tag: widths: '400,700,1000,1400,1800', sizes: '(min-width: 1320px) 1200px, 100vw', loading: 'lazy' }}{% endif %}
+    {% if cfg.heading != blank or cfg.body != blank %}<div class="w3-scene-copy w3-scene-{{ cfg.align }}"><div>
+      {% if cfg.heading != blank %}<h2>{{ cfg.heading | escape | newline_to_br }}</h2>{% endif %}
+      {% if cfg.body != blank %}<div>{{ cfg.body }}</div>{% endif %}
+      {% if cfg.cta != blank %}<a href="#wantify-choices" data-wantify-action="choose">{{ cfg.cta | escape }} →</a>{% endif %}
+    </div></div>{% endif %}
+  </div>
+</div>{% endif %}
+{% schema %}
+{
+  "name": "Wantify cinematic media",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "video",
+      "id": "clip",
+      "label": "Video"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_product",
+      "label": "Use product media when no image is set",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body"
+    },
+    {
+      "type": "text",
+      "id": "cta",
+      "label": "Purchase link label"
+    },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Copy position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Desktop height",
+      "min": 160,
+      "max": 680,
+      "step": 10,
+      "default": 320,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "shade",
+      "label": "Image shading",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "default": 35,
+      "unit": "%"
+    },
+    {
+      "type": "color",
+      "id": "ink",
+      "label": "Text colour",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "label": "Maximum width",
+      "min": 920,
+      "max": 1680,
+      "step": 40,
+      "default": 1320,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "space",
+      "label": "Vertical margin",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "visibility",
+      "label": "Show on",
+      "options": [
+        {
+          "value": "all",
+          "label": "All devices"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop only"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile and tablet only"
+        }
+      ],
+      "default": "all"
+    }
+  ],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Cinematic image or video",
+      "category": "Wantify product"
+    },
+    {
+      "name": "Lifestyle image banner",
+      "category": "Wantify product"
+    },
+    {
+      "name": "Campaign purchase CTA",
+      "category": "Wantify product"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  }
+}
+{% endschema %}

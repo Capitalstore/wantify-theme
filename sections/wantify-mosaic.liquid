@@ -1,0 +1,350 @@
+{% assign cfg = section.settings %}
+{% if section.blocks.size > 0 or request.design_mode %}<section class="w3-module w3-{{ cfg.visibility }}" style="--space:{{ cfg.space }}px;--module-width:{{ cfg.width }}px"><div class="w3-mosaic w3-mosaic-{{ cfg.layout }}" style="--tile:{{ cfg.fill }};--tile-ink:{{ cfg.ink }};--radius:{{ cfg.radius }}px">
+  {% if cfg.heading != blank %}<h2>{{ cfg.heading | escape }}</h2>{% endif %}<div class="w3-tiles">
+    {% for block in section.blocks %}{% assign opts = block.settings %}
+      {% if opts.title != blank or opts.photo or opts.body != blank %}<article class="w3-tile{% if opts.wide %} w3-tile-wide{% endif %}" {{ block.shopify_attributes }}>
+        {% if opts.photo %}{{ opts.photo | image_url: width: 1050 | image_tag: widths: '300,550,800,1050', sizes: '(min-width: 850px) 33vw, 60vw', loading: 'lazy' }}
+        {% elsif opts.icon != 'none' %}{% render 'icon-accordion', icon: opts.icon %}{% endif %}
+        <div>{% if opts.title != blank %}<h3>{{ opts.title | escape }}</h3>{% endif %}
+        {% if opts.body != blank %}{% if block.type == 'review' %}<blockquote>{{ opts.body }}</blockquote>{% else %}{{ opts.body }}{% endif %}{% endif %}
+        {% if block.type == 'review' and opts.author != blank %}<cite>{{ opts.author | escape }}</cite>{% endif %}</div>
+      </article>{% endif %}
+    {% endfor %}</div></div></section>{% endif %}
+{% schema %}
+{
+  "name": "Wantify product tiles",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Arrangement",
+      "options": [
+        {
+          "value": "bento",
+          "label": "Bento"
+        },
+        {
+          "value": "cards",
+          "label": "Cards"
+        },
+        {
+          "value": "icons",
+          "label": "Icons"
+        }
+      ],
+      "default": "bento"
+    },
+    {
+      "type": "color",
+      "id": "fill",
+      "label": "Tile background",
+      "default": "#F6F5F3"
+    },
+    {
+      "type": "color",
+      "id": "ink",
+      "label": "Tile text",
+      "default": "#1A1918"
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "label": "Maximum width",
+      "min": 920,
+      "max": 1680,
+      "step": 40,
+      "default": 1320,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "space",
+      "label": "Vertical margin",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "visibility",
+      "label": "Show on",
+      "options": [
+        {
+          "value": "all",
+          "label": "All devices"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop only"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile and tablet only"
+        }
+      ],
+      "default": "all"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Content"
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "Image"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "box",
+              "label": "Box"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "lightning-bolt",
+              "label": "Lightning bolt"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "return",
+              "label": "Return"
+            },
+            {
+              "value": "check-mark",
+              "label": "Check mark"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ],
+          "default": "check-mark"
+        },
+        {
+          "type": "checkbox",
+          "id": "wide",
+          "label": "Span two columns in bento layout",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "review",
+      "name": "Customer photo review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Content"
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "Image"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "box",
+              "label": "Box"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "lightning-bolt",
+              "label": "Lightning bolt"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "return",
+              "label": "Return"
+            },
+            {
+              "value": "check-mark",
+              "label": "Check mark"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ],
+          "default": "check-mark"
+        },
+        {
+          "type": "checkbox",
+          "id": "wide",
+          "label": "Span two columns in bento layout",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Attribution"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bento grid",
+      "category": "Wantify product",
+      "settings": {
+        "layout": "bento"
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        }
+      ]
+    },
+    {
+      "name": "Feature cards",
+      "category": "Wantify product",
+      "settings": {
+        "layout": "cards"
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        }
+      ]
+    },
+    {
+      "name": "Product icon benefits",
+      "category": "Wantify product",
+      "settings": {
+        "layout": "icons"
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        }
+      ]
+    },
+    {
+      "name": "How it works",
+      "category": "Wantify product",
+      "settings": {
+        "layout": "cards"
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        }
+      ]
+    },
+    {
+      "name": "Customer photo reviews",
+      "category": "Wantify product",
+      "settings": {
+        "layout": "cards"
+      },
+      "blocks": [
+        {
+          "type": "review"
+        }
+      ]
+    },
+    {
+      "name": "Custom trust bar",
+      "category": "Wantify product",
+      "settings": {
+        "layout": "icons"
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  }
+}
+{% endschema %}

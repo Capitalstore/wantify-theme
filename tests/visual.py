@@ -11,6 +11,7 @@ VIEWPORTS = {390:844,430:932,768:1024,1440:1000,1920:1080}
 parser = argparse.ArgumentParser()
 parser.add_argument('fixtures', type=Path)
 parser.add_argument('output',type=Path)
+parser.add_argument('--landing',action='store_true')
 parser.add_argument('--chromium', default='/usr/bin/chromium')
 args = parser.parse_args()
 
@@ -19,7 +20,7 @@ async def main():
     record = []
     async with async_playwright() as api:
         browser = await api.chromium.launch(executable_path=args.chromium,args=['--no-sandbox'])
-        for width, height in VIEWPORTS.items():
+        for width, height in ({375:812,390:844,430:932,768:1024,1440:1000,1920:1080} if args.landing else VIEWPORTS).items():
             context = await browser.new_context(viewport={'width':width,'height':height},device_scale_factor=1,is_mobile=width<650,has_touch=width<850,reduced_motion='reduce')
             page = await context.new_page()
             errors = []
@@ -35,7 +36,7 @@ async def main():
                 elif url.path.startswith('/assets/'):
                     source = ROOT/'assets'/url.path.split('/')[-1]
                 else:
-                    name = {'/':'home','/dawn':'dawn'}.get(url.path,'preview-product')
+                    name = {'/':'home','/dawn':'dawn'}.get(url.path,'landing' if args.landing else 'preview-product')
                     source = args.fixtures/(name+'.html')
                 if not source.is_file():
                     errors.append('Missing '+str(source))
@@ -54,13 +55,15 @@ async def main():
                 await page.evaluate('window.scrollTo(0,0)')
                 assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (name,width)
                 assert not await page.evaluate('Array.from(document.images).some(i => !i.naturalWidth)'), (name,width,'broken image')
-                if name != 'dawn':
+                if args.landing and name == 'product':
+                    assert await page.evaluate("document.fonts.check('16px Inter')")
+                elif name != 'dawn':
                     assert await page.evaluate('document.fonts.check(\'18px "Wantify Editorial"\')')
                 options=dict(type='jpeg',quality=91,animations='disabled')
                 await page.screenshot(path=args.output/f'{name}-{width}.jpg',full_page=True,style='[data-sticky]{visibility:hidden!important}',**options)
                 item={'page':name,'width':width,'height':height,'document_height':await page.locator('body').evaluate('e=>e.scrollHeight')}
                 if name == 'product':
-                    hero=page.locator('.wf-hero')
+                    hero=page.locator('.w3-layout' if args.landing else '.wf-hero')
                     await hero.screenshot(path=args.output/f'hero-{width}.jpg',style='[data-sticky]{visibility:hidden!important}',**options)
                     await page.evaluate('window.scrollTo(0,0)')
                     await page.screenshot(path=args.output/f'viewport-{width}.jpg',**options)
@@ -70,6 +73,10 @@ async def main():
                     item['sticky_visible'] = await page.locator('[data-sticky]').is_visible()
                 if name == 'dawn':
                     item['title_top']=round((await page.locator('h1').bounding_box())['y'])
+                if args.landing and name=='product' and width<740:
+                    await page.locator('[data-buy]').evaluate("el=>window.scrollBy(0,el.getBoundingClientRect().bottom+30)")
+                    await page.wait_for_selector('[data-sticky]:visible')
+                    await page.screenshot(path=args.output/f'sticky-{width}.jpg',**options)
                 record.append(item)
             assert not errors,errors
             await context.close()

@@ -1,6 +1,8 @@
 # Wantify 2.1.0 test results
 
-The release was packaged with Shopify CLI. Chromium rendered the theme’s Liquid sections, CSS, JavaScript and fonts locally with a sample catalogue. Shopify inventory, remote checkout responses and section-rendering requests were represented by fixtures.
+The current release has its own [3.0 verification report](qa-3.md).
+
+The 2.1 release was packaged with Shopify CLI. Chromium rendered the theme’s Liquid sections, CSS, JavaScript and fonts locally with a sample catalogue. Shopify inventory, remote checkout responses and section-rendering requests were represented by fixtures.
 
 | Check | Observed result |
 | --- | --- |

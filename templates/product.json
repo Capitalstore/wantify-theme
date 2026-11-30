@@ -2,86 +2,157 @@
   "layout": "wantify",
   "sections": {
     "hero": {
-      "type": "wantify-purchase",
+      "type": "wantify-landing",
       "blocks": {
-        "pair": {
+        "media": {
+          "type": "media",
+          "settings": {}
+        },
+        "rating": {
+          "type": "rating",
+          "settings": {}
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "subtitle": {
+          "type": "subtitle",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "b1": {
+          "type": "benefit",
+          "settings": {
+            "source": "benefit_1",
+            "icon": "box"
+          }
+        },
+        "b2": {
+          "type": "benefit",
+          "settings": {
+            "source": "benefit_2",
+            "icon": "lightning-bolt"
+          }
+        },
+        "b3": {
+          "type": "benefit",
+          "settings": {
+            "source": "benefit_3",
+            "icon": "leaf"
+          }
+        },
+        "variants": {
+          "type": "variants",
+          "settings": {}
+        },
+        "bundles": {
+          "type": "bundles",
+          "settings": {}
+        },
+        "offer1": {
           "type": "offer",
           "settings": {
-            "title": "Set of two",
-            "quantity": 2
+            "title": "Buy 1",
+            "units": 1
           }
         },
-        "trio": {
+        "offer2": {
           "type": "offer",
           "settings": {
-            "title": "Set of three",
-            "quantity": 3
+            "title": "Buy 2",
+            "units": 2
           }
         },
-        "benefit1": {
-          "type": "benefit",
+        "offer3": {
+          "type": "offer",
           "settings": {
-            "metafield": "benefit_1",
-            "icon": "check-mark"
+            "title": "Buy 3",
+            "units": 3
           }
         },
-        "benefit2": {
-          "type": "benefit",
-          "settings": {
-            "metafield": "benefit_2",
-            "icon": "check-mark"
-          }
+        "quantity": {
+          "type": "quantity",
+          "settings": {}
         },
-        "benefit3": {
-          "type": "benefit",
+        "buy": {
+          "type": "purchase",
+          "settings": {}
+        },
+        "secure": {
+          "type": "secure",
+          "settings": {}
+        },
+        "payments": {
+          "type": "payments",
+          "settings": {}
+        },
+        "service": {
+          "type": "service",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "media",
+        "rating",
+        "title",
+        "subtitle",
+        "price",
+        "b1",
+        "b2",
+        "b3",
+        "variants",
+        "bundles",
+        "offer1",
+        "offer2",
+        "offer3",
+        "quantity",
+        "buy",
+        "secure",
+        "payments",
+        "service"
+      ],
+      "settings": {}
+    },
+    "campaign": {
+      "type": "wantify-scene",
+      "settings": {
+        "use_product": true
+      }
+    },
+    "details": {
+      "type": "wantify-details",
+      "settings": {
+        "heading": "Product information"
+      },
+      "blocks": {
+        "description": {
+          "type": "row",
           "settings": {
-            "metafield": "benefit_3",
-            "icon": "check-mark"
+            "title": "Product details",
+            "body": "{{ product.description }}"
           }
         }
       },
       "block_order": [
-        "benefit1",
-        "benefit2",
-        "benefit3",
-        "pair",
-        "trio"
-      ],
-      "settings": {
-        "offer_heading": "Choose a set",
-        "sticky_mode": "outside"
-      }
-    },
-    "story": {
-      "type": "wantify-story",
-      "settings": {
-        "label": "Product details",
-        "heading": "A closer look",
-        "body": "{{ product.description }}",
-        "product_photo": true
-      }
-    },
-    "faq": {
-      "type": "wantify-details",
-      "disabled": true,
-      "settings": {
-        "heading": "Questions, answered"
-      }
+        "description"
+      ]
     },
     "cta": {
       "type": "wantify-story",
       "settings": {
-        "heading": "Make your selection",
-        "cta": "Choose your offer",
-        "color_scheme": "scheme-3",
-        "space": 48
+        "heading": "{{ product.title }}",
+        "cta": "Choose your options"
       }
     }
   },
   "order": [
     "hero",
-    "story",
-    "faq",
+    "campaign",
+    "details",
     "cta"
   ]
 }

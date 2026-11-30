@@ -2,9 +2,13 @@
   Native scroll-snap gallery with optional image lightbox.
   @param {product} item - Product supplying the media.
   @param {boolean} zoom - Enable the image lightbox.
+  @param {boolean} [landing] - Use landing-page pagination and gallery controls.
+  @param {string} [badge] - Merchant-supplied gallery label.
+  @param {boolean} [shortcut] - Jump to the first playable product video.
 {% enddoc %}
 <wantify-gallery class="wf-gallery" aria-label="{{ item.title | escape }} media">
   <div class="wf-gallery-stage">
+  {% if landing and badge != blank %}<span class="w3-badge">{{ badge | escape }}</span>{% endif %}
   <div class="wf-track" tabindex="0" aria-label="{{ 'wantify.interface.product_gallery' | t }}">
     {% for media in item.media %}
       <div class="wf-slide" id="wf-media-{{ section.id }}-{{ media.id }}" data-media="{{ media.id }}">
@@ -15,11 +19,15 @@
             {% if zoom %}<button type="button" class="wf-zoom" data-zoom="{{ media | image_url: width: 2200 }}" aria-label="{{ 'wantify.interface.enlarge' | t }} {{ media.alt | default: item.title | escape }}">{% endif %}
             {% assign photo_alt = media.alt | default: item.title %}
             {{ media | image_url: width: 1600 | image_tag: widths: '400, 600, 850, 1100, 1600', sizes: '(min-width: 850px) 54vw, 100vw', loading: load, fetchpriority: priority, alt: photo_alt }}
-            {% if zoom %}<span class="wf-enlarge" aria-hidden="true">{{ 'icon-zoom.svg' | inline_asset_content }}</span></button>{% endif %}
+            {% if zoom %}<span class="wf-enlarge" aria-hidden="true">{% if landing %}{{ 'icon-full-screen.svg' | inline_asset_content }}{% else %}{{ 'icon-zoom.svg' | inline_asset_content }}{% endif %}</span></button>{% endif %}
           {% when 'video' %}{{ media | video_tag: controls: true, preload: 'none', image_size: '900x', playsinline: true }}
           {% when 'external_video' %}{{ media | external_video_tag: loading: 'lazy' }}
           {% when 'model' %}{{ media | model_viewer_tag: reveal: 'interaction', toggleable: true }}
         {% endcase %}
+        {% if landing and shortcut and forloop.first and media.media_type == 'image' %}
+          {% assign demo = item.media | where: 'media_type', 'video' | first %}
+          {% if demo %}<button class="w3-play" type="button" data-demo="{{ demo.id }}" aria-label="{{ 'wantify.landing.demo' | t }}">{{ 'icon-play.svg' | inline_asset_content }}</button>{% endif %}
+        {% endif %}
       </div>
     {% else %}<div class="wf-slide wf-empty">{{ 'product-1' | placeholder_svg_tag }}</div>{% endfor %}
   </div>
@@ -33,6 +41,7 @@
     </div>
   {% endif %}
   </div>
+  {% if landing and item.media.size > 1 %}<div class="w3-dots">{% for media in item.media %}<button type="button" data-thumb="{{ media.id }}" aria-label="{{ 'wantify.interface.view_media' | t }} {{ forloop.index }}"{% if forloop.first %} aria-current="true"{% endif %}></button>{% endfor %}</div>{% endif %}
   {% if item.media.size > 1 %}<div class="wf-thumbs" aria-label="{{ 'wantify.interface.choose_product_media' | t }}">
     {% for media in item.media %}
       <a href="#wf-media-{{ section.id }}-{{ media.id }}" data-thumb="{{ media.id }}" aria-label="{{ 'wantify.interface.view_media' | t }} {{ forloop.index }}"{% if forloop.first %} aria-current="true"{% endif %}>{{ media.preview_image | image_url: width: 128 | image_tag: loading: 'lazy', width: 50, height: 50, alt: '' }}</a>

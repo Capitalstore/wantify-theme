@@ -1,7 +1,7 @@
 {% if section.blocks.size > 0 or request.design_mode %}<div class="wf-band wf-colour-{{ section.settings.color_scheme }}" style="--wf-space:{{ section.settings.space }}px"><div class="wf-wrap">
   {% if section.settings.label != blank %}<p class="wf-kicker">{{ section.settings.label | escape }}</p>{% endif %}
-{% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}<table class="wf-table"><thead><tr><th scope="col">{{ section.settings.feature | escape }}</th><th scope="col">{{ section.settings.first | default: product.title | escape }}</th><th scope="col">{{ section.settings.second | escape }}</th></tr></thead><tbody>
-  {% for block in section.blocks %}<tr {{ block.shopify_attributes }}><th scope="row">{{ block.settings.name | escape }}</th><td>{{ block.settings.first | escape }}</td><td>{{ block.settings.second | escape }}</td></tr>{% endfor %}
+{% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}{% if section.settings.interactive %}<label class="w3-filter"><input type="checkbox"> {{ 'wantify.landing.differences' | t }}</label>{% endif %}<table class="wf-table"><thead><tr><th scope="col">{{ section.settings.feature | escape }}</th><th scope="col">{{ section.settings.first | default: product.title | escape }}</th><th scope="col">{{ section.settings.second | escape }}</th></tr></thead><tbody>
+  {% for block in section.blocks %}<tr {% if block.settings.first == block.settings.second %}data-match{% endif %} {{ block.shopify_attributes }}><th scope="row">{{ block.settings.name | escape }}</th><td>{{ block.settings.first | escape }}</td><td>{{ block.settings.second | escape }}</td></tr>{% endfor %}
   </tbody></table></div></div>{% endif %}
 
 {% schema %}
@@ -10,6 +10,7 @@
   "class": "wf-module",
   "name": "Wantify comparison",
   "settings": [
+    {"type":"checkbox","id":"interactive","label":"Allow filtering to differences","default":true},
     {
       "type": "text",
       "id": "label",

@@ -41,5 +41,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test tests/order.test.mjs
-      - run: python tests/validate.py dist/Wantify-Theme-2.1.0.zip
+      - run: node --test tests/order.test.mjs tests/bundle.test.mjs
+      - run: python tests/validate.py dist/wantify-theme-3.0.0.zip
