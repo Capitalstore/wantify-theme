@@ -37,6 +37,8 @@ The sample product, prices and AI-generated lamp photographs are test fixtures. 
 
 The installable ZIP has SHA-256 `549da29942aa46615573f78736269204ca87cfa72200739248be4b3b202f0fd3`.
 
+GitHub Actions runs the purchase tests, validates the installation ZIP and runs Shopify CLI 5.1.0 Theme Check. The previous annotated-check action lacked permission to write its results, so the theme CI now runs the same CLI command used locally. A separate inherited Shopify contributor-agreement workflow reported a missing repository secret, `CLA_TOKEN`. That administrative check is pending. [Pull request and checks](https://github.com/Capitalstore/wantify-theme/pull/3)
+
 ## Development-store checks and limits
 
 - Upload to an unpublished Shopify theme and save, reopen and reorder the product blocks and independent header settings in the real theme editor. Check dynamic sources, app rendering and the desired translations on actual products.
