@@ -27,30 +27,33 @@ const filters = {
   image_tag: (src, ...args) => {
     const attrs = Object.fromEntries(args.filter(Array.isArray));
     return '<img src="' + escape(src) + '" width="' + (attrs.width || 1280) + '" height="' + (attrs.height || 853) +
-      '" alt="' + escape(attrs.alt) + '" loading="' + (attrs.loading || 'lazy') + '">';
+      '" class="' + escape(attrs.class) + '" alt="' + escape(attrs.alt) + '" loading="' + (attrs.loading || 'lazy') + '">';
   },
   inline_asset_content: name => read('assets/' + name),
   money, money_with_currency: n => money(n) + ' GBP', money_without_currency: n => (n / 100).toFixed(2),
   standard_event_data: () => '{}', structured_data: item => JSON.stringify({ '@type': 'Product', name: item.title }),
   stylesheet_tag: src => '<link rel="stylesheet" href="' + src + '">',
-  font_face: () => '', json: value => JSON.stringify(value ?? null),
+  font_face: font => font?.family === 'Inter' ? '@font-face{font-family:Inter;src:url(/fixture/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}' : '' , json: value => JSON.stringify(value ?? null),
   t: key => key.split('.').reduce((object, part) => object?.[part], translations) || key,
   payment_type_svg_tag: name => '<span>' + escape(name) + '</span>',
-  placeholder_svg_tag: () => '', video_tag: () => '<video controls></video>'
+  placeholder_svg_tag: () => '', video_tag: media => '<video controls playsinline preload="none" src="' + escape(media.sources[0].url) + '"></video>'
 };
 for (const [key, value] of Object.entries(filters)) engine.registerFilter(key, value);
 const render = (markup, ctx) => { engine.options.globals = ctx; return engine.parseAndRenderSync(markup, ctx); };
-const photo = { src: '/assets/wantify-still-life.webp', alt: 'The Everyday Lamp on a travertine sideboard' };
-const mugPhoto = { src: '/assets/wantify-morning.webp', alt: 'Green stoneware mug' };
+const photo = { src: '/fixture/dome.webp', alt: 'Oxblood dome lamp on travertine', width:1122,height:1402,aspect_ratio:1122/1402 };
+const room = {src:'/assets/wantify-atelier.webp',alt:'The lamp on a walnut console',width:1536,height:1024,aspect_ratio:1.5};
+const detail = {...photo,src:'/fixture/dome-detail.webp',alt:'Detail of the brass-toned underside and lacquer finish',aspect_ratio:1.2};
+const ivory = {...photo,src:'/fixture/ivory.webp',alt:'The dome lamp in ivory',aspect_ratio:.75};
+const mugPhoto = { src: '/assets/wantify-morning.webp', alt: 'Green stoneware mug',aspect_ratio:1.5,width:1280,height:853 };
 const media = (id, image) => ({ ...image, id, media_type: 'image', preview_image: image });
 const variant = (id, title, price, stock, compare = 0) => ({
   id, title, price, available: stock > 0, compare_at_price: compare, inventory_management: 'shopify',
   inventory_policy: 'deny', inventory_quantity: stock, quantity_rule: { min: 1, increment: 1, max: null }, quantity_price_breaks: []
 });
-const one = variant(101,'Ivory',2995,12,3995);
-const two = variant(102,'Sand',3495,2);
+const one = variant(101,'Oxblood',2995,12,3995);
+const two = variant(102,'Ivory',3495,2);
 const sold = variant(103,'Slate',3495,0);
-const packVariants = [variant(201,'Ivory pair',4995,2,5990),variant(202,'Sand pair',5995,1)];
+const packVariants = [variant(201,'Oxblood pair',4995,2,5990),variant(202,'Ivory pair',5995,1)];
 const mug = variant(301,'Default Title',1295,8);
 const catalogue = (title, variants, image) => ({
   title, url: '/products/' + title.toLowerCase().replaceAll(' ','-'), variants, variants_count: variants.length,
@@ -59,30 +62,39 @@ const catalogue = (title, variants, image) => ({
 });
 const pack = catalogue('Lamp pair',packVariants,photo);
 const extra = catalogue('Morning mug',[mug],mugPhoto);
-const base = catalogue('The Everyday Lamp',[one,two,sold],photo);
-base.description = 'A sculptural table lamp with a soft glow and an ivory finish.';
-base.media = [media(11,photo),media(12,{...photo,src:'/assets/wantify-still-life-small.webp',alt:'The lamp in its room setting'})];
-base.metafields = { wantify: { summary: { value:'Soft light, wherever you need it.' } } };
+const base = catalogue('The Dome Lamp',[one,two,sold],photo);
+base.type = 'Table lighting';
+base.vendor = 'Wantify';
+base.id = 9001;
+extra.type = 'Stoneware';
+const vessel = catalogue('The Fold Vessel',[variant(401,'Chalk',3295,3)],{src:'/fixture/vessel.webp',alt:'Folded stoneware vessel in chalk'});
+vessel.type = 'Ceramics';
+base.description = 'A broad lacquered dome balances on a slender stem. The warm metal underside catches the light, while the low circular base keeps the silhouette simple.';
+base.media = [media(11,photo),media(12,room),media(13,detail),media(14,ivory)];
+base.featured_media = base.media[0];
+base.images = base.media.map(m => m.preview_image);
+one.featured_media = base.media[0]; two.featured_media = base.media[3];
+base.metafields = { wantify: { benefit_1:{value:'Lacquered metal finish'}, summary: { value:'A sculptural table light in lacquer and warm metal.' } } };
 function productAt(current) {
   const values = base.variants.map((v,i) => ({
-    id: String(i+1), selected: current.id === v.id, swatch: { color: { rgb: ['235,222,193','179,146,107','103,110,110'][i] } },
+    id: String(i+1), selected: current.id === v.id, swatch: { color: { rgb: ['101,27,36','228,215,186','103,110,110'][i] } },
     toString() { return v.title; }
   }));
-  return { ...base, selected_or_first_available_variant: current, options_with_values: [{ position:1,name:'Finish',values }] };
+  return { ...base, selected_or_first_available_variant: current, options_with_values: [{ position:1,name:'Finish',selected_value:current.title,values }] };
 }
 const colourSettings = json('config/settings_data.json').presets.Wantify;
 const colourList = Object.entries(colourSettings.color_schemes).map(([id,value]) => ({ id, ...value }));
 const policy = (title,url) => ({title,url,body:'Fixture policy.'});
 const shipping = policy('Shipping policy','/policies/shipping-policy');
 const refund = policy('Refund policy','/policies/refund-policy');
-const font = { family:'Arial',fallback_families:'sans-serif',weight:600 };
+const font = { family:'Inter',fallback_families:'sans-serif',weight:600 };
 const ctx = {
   request:{page_type:'product',locale:{iso_code:'en-GB'}},template:{name:'product'},
   settings:{...colourSettings,wf_wordmark:'Wantify',wf_gutter:20,type_header_font:font,type_body_font:font,color_schemes:colourList},
   shop:{name:'Wantify',email:'care@example.invalid',policies:[shipping,refund],shipping_policy:shipping,refund_policy:refund,enabled_payment_types:[]},
   localization:{country:{iso_code:'GB',currency:{iso_code:'GBP'}},available_countries:[],available_languages:[]},
-  cart:{currency:{iso_code:'GBP'}},routes:{root_url:'/',all_products_collection_url:'/collections/all'},
-  collections:{all:{products:[base,extra],products_count:2,url:'/collections/all'}},
+  cart:{currency:{iso_code:'GBP'}},routes:{cart_add_url:'/en-gb/cart/add',cart_url:'/en-gb/cart',root_url:'/',all_products_collection_url:'/collections/all'},
+  collections:{all:{products:[base,vessel,extra],products_count:3,url:'/collections/all'}},
   canonical_url:'https://example.invalid/products/lamp',product:productAt(one)
 };
 function section(type, config = {}, context = ctx, id = type) {
@@ -107,22 +119,51 @@ function section(type, config = {}, context = ctx, id = type) {
   return render(markup.replace(/{% form 'localization',[^%]+%}/g,'<form>').replaceAll('{% endform %}','</form>'),data);
 }
 const heroConfig = {
-  settings:{upsell:true,extra,extra_text:'Pair it with your morning ritual.',single_title:'One lamp'},
-  blocks:{pair:{type:'offer',settings:{title:'Lamp pair',mode:'pack',pack}},trio:{type:'offer',settings:{title:'Three lamps',quantity:3}}},
-  block_order:['pair','trio']
+  settings:{upsell:true,extra,extra_text:'Green glazed stoneware.',single_title:'One lamp',offer_heading:'Choose a set',sticky_mode:'outside',actions:'both',
+    size_page:{content:'<p>Choose the finish and set that suits your space.</p>'}},
+  blocks:{
+    finish:{type:'benefit',settings:{metafield:'benefit_1',icon:'check-mark'}},
+    shade:{type:'benefit',settings:{text:'Warm brass-toned shade interior',icon:'check-mark'}},
+    base:{type:'benefit',settings:{text:'Low-profile circular base',icon:'check-mark'}},
+    pair:{type:'offer',settings:{title:'Pair of lamps',mode:'pack',pack}},
+    trio:{type:'offer',settings:{title:'Set of three',quantity:3}}
+  },
+  block_order:['finish','shade','base','pair','trio']
 };
-function page(name, context, template, changes={}) {
+function page(name, context, template, changes={}, headerSettings={}) {
   const content = template.order.filter(id => !template.sections[id].disabled).map(id => {
     const cfg = changes[id] || template.sections[id];
     return section(cfg.type || template.sections[id].type,cfg,context,id);
   }).join('\n');
-  const shell = read('layout/wantify.liquid').replace(/{% section '([^']+)' %}/g,(_,type) => section(type,{},context))
+  const wrapHeader = markup => '<div class="shopify-section wf-header-section">'+markup+'</div>';
+  const shell = read('layout/wantify.liquid')
+    .replace(/{% sections '([^']+)' %}/g,(_,file) => {
+      const group = json('sections/'+file+'.json');
+      return group.order.map(id => {
+        const cfg = group.sections[id];
+        return wrapHeader(section(cfg.type,{...cfg,settings:{...cfg.settings,...headerSettings.landing}},context,id));
+      }).join('');
+    })
+    .replace(/{% section '([^']+)' %}/g,(_,type) => type === 'wantify-brand'
+      ? wrapHeader(section(type,{settings:headerSettings.home},context))
+      : section(type,{},context))
     .replaceAll('{% style %}','<style>').replaceAll('{% endstyle %}','</style>')
     .replace("{% render 'wantify-standard-events' %}",'');
   fs.writeFileSync(path.join(out,name+'.html'),render(shell,{...context,page_title:context.product?.title||'Wantify',content_for_layout:content}));
 }
 const productTemplate = json('templates/product.wantify.json');
-page('preview-product',ctx,productTemplate,{hero:heroConfig});
+const showcase = structuredClone(productTemplate);
+showcase.sections.faq.disabled = false;
+showcase.sections.faq.settings = {heading:'The finer details'};
+showcase.sections.faq.blocks = {
+  finish:{type:'row',settings:{title:'Materials and finish',body:'<p>A lacquered dome over a brass-toned inner shade.</p>'}},
+  sets:{type:'row',settings:{title:'Choosing a set',body:'<p>Select one lamp, a catalogue pair, or a set of three in the purchase panel.</p>'}}
+};
+showcase.sections.faq.block_order=['finish','sets'];
+showcase.sections.story.settings = {label:'Form & finish',heading:'Light, in balance.',body:'<p>'+base.description+'</p>',image:room,space:56};
+showcase.sections.cta.settings = {heading:'Choose your finish.',cta:'View options',color_scheme:'scheme-2',space:42};
+const visualHero = {...heroConfig,settings:{...heroConfig.settings,size_page:null,upsell:false,actions:'checkout'}};
+page('preview-product',ctx,showcase,{hero:visualHero});
 const custom = {type:'wantify-custom',blocks:{paste:{type:'liquid',settings:{code:'<p class="fixture-copy">{{ product.title | escape }}</p><button class="wf-btn" data-wantify-action="choose">Choose your offer</button>',css:'.fixture-copy { color: rgb(45, 69, 52); }'}}},block_order:['paste']};
 custom.blocks.static = {type:'html',settings:{html:'<p class="fixture-html">A static editorial fragment.</p>',css:'.fixture-html { font-weight: 700; }'}};
 custom.block_order.push('static');
@@ -137,3 +178,33 @@ const independent = json('templates/product.wantify.json');
 independent.order = ['story','hero'];
 page('second-product',{...ctx,product:{...extra,description:'Glazed stoneware.',media:[media(21,mugPhoto)]}},independent,{hero:{settings:{bundles:false,upsell:false,kicker:'Studio pottery',color_scheme:'scheme-2',picker:'select'}}});
 fs.writeFileSync(path.join(out,'dropdown.html'),section('wantify-purchase',{...heroConfig, settings:{...heroConfig.settings,picker:'select'}},ctx,'hero'));
+const sized = productAt(one);
+sized.options_with_values = [...sized.options_with_values, {position:2,name:'Size',selected_value:'Regular',values:[{id:'4',selected:true,toString(){return 'Regular';}}]}];
+fs.writeFileSync(path.join(out,'cart-size.html'),section('wantify-purchase',{...heroConfig,settings:{...heroConfig.settings,actions:'cart',offer_savings:'both'}},{...ctx,product:sized},'hero'));
+const filmed = productAt(one);
+filmed.media = [...base.media,{id:15,media_type:'video',preview_image:photo,sources:[{url:'/fixture/demo.webm'}]}];
+fs.writeFileSync(path.join(out,'with-video.html'),section('wantify-purchase',heroConfig,{...ctx,product:filmed},'hero'));
+if (process.argv[3]) {
+  const {renderDawn} = await import('./render-dawn.mjs');
+  renderDawn(path.resolve(process.argv[3]), out, ctx, filters);
+}
+
+// Both static-home and product-group headers render from the same section source.
+const menu = {links:[
+  {title:'Living',url:'/collections/living',links:[{title:'Lighting',url:'/collections/lighting',links:[{title:'Table lamps',url:'/collections/table-lamps'}]}]},
+  {title:'New arrivals',url:'/collections/new'}, {title:'Our journal',url:'/blogs/journal'}
+]};
+const headerContext = {...ctx,shop:{...ctx.shop,customer_accounts_enabled:true},
+  routes:{...ctx.routes,search_url:'/en-gb/search',account_url:'/en-gb/account'}};
+const homeContext = {...headerContext,request:{...ctx.request,page_type:'index'},template:{name:'index'}};
+const homeTemplate = json('templates/index.json');
+const fullHeader = {header_preset:'premium',menu,search:true,cart:true,account:true,support_style:'icon',sticky:true,border:true,
+  notice:'Studio collection',notice_link:'/collections/new',icon_size:24,icon_color:'#733641'};
+for (const [name,options] of Object.entries({
+  premium:fullHeader, mixed:{...fullHeader,align_desktop:'right',align_mobile:'left',header_logo:{src:'/assets/icon-search.svg'},logo_desktop:148,logo_mobile:80,spacing:18},
+  reversed:{...fullHeader,align_desktop:'left',align_mobile:'right'},
+  logo:{...fullHeader,header_preset:'logo'}, hidden:{...fullHeader,show_header:false}, overlay:{header_preset:'premium',menu,background:'transparent',sticky:true},
+  custom:{menu,support_style:'text',support_label:'Studio support',support_url:'/pages/support',show_notice:false,notice:'Hidden',height_desktop:98,height_mobile:72,inset:24,padding_vertical:8}
+})) page('header-'+name,homeContext,homeTemplate,{}, {home:options});
+page('header-independent',headerContext,showcase,{hero:visualHero},{home:fullHeader,landing:{wordmark:'Studio',support_label:'Care'}});
+page('header-anonymous',{...homeContext,shop:{...homeContext.shop,name:'Atelier',customer_accounts_enabled:false},settings:{...ctx.settings,wf_wordmark:''}},homeTemplate,{}, {home:{account:true}});

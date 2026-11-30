@@ -17,12 +17,40 @@
             "title": "Set of three",
             "quantity": 3
           }
+        },
+        "benefit1": {
+          "type": "benefit",
+          "settings": {
+            "metafield": "benefit_1",
+            "icon": "check-mark"
+          }
+        },
+        "benefit2": {
+          "type": "benefit",
+          "settings": {
+            "metafield": "benefit_2",
+            "icon": "check-mark"
+          }
+        },
+        "benefit3": {
+          "type": "benefit",
+          "settings": {
+            "metafield": "benefit_3",
+            "icon": "check-mark"
+          }
         }
       },
       "block_order": [
+        "benefit1",
+        "benefit2",
+        "benefit3",
         "pair",
         "trio"
-      ]
+      ],
+      "settings": {
+        "offer_heading": "Choose a set",
+        "sticky_mode": "outside"
+      }
     },
     "story": {
       "type": "wantify-story",
@@ -45,7 +73,8 @@
       "settings": {
         "heading": "Make your selection",
         "cta": "Choose your offer",
-        "color_scheme": "scheme-2"
+        "color_scheme": "scheme-3",
+        "space": 48
       }
     }
   },

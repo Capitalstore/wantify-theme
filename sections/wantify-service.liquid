@@ -1,4 +1,4 @@
-<footer class="wf-footer" id="wantify-service">
+<footer class="wf-footer wf-colour-{{ section.settings.color_scheme }}" id="wantify-service">
   <div class="wf-wrap">
     <div class="wf-footer-top">
       <div><span class="wf-mark">{{ settings.wf_wordmark | default: shop.name | escape }}</span>
@@ -8,8 +8,10 @@
         {% if settings.wf_contact != blank %}<a href="{{ settings.wf_contact.url }}">{{ 'wantify.interface.contact' | t }}</a>
         {% else %}<a href="mailto:{{ shop.email | escape }}">{{ 'wantify.interface.contact' | t }}</a>{% endif %}
         {% if settings.wf_tracking != blank %}<a href="{{ settings.wf_tracking }}">{{ 'wantify.interface.track' | t }}</a>{% endif %}
-        {% for policy in shop.policies %}{% if policy.body != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}{% endfor %}
       </nav>
+      {% if shop.policies.size > 0 %}<nav aria-label="Store policies">
+        {% for policy in shop.policies %}{% if policy.body != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}{% endfor %}
+      </nav>{% endif %}
     </div>
     <div class="wf-footer-base">
       <small>© {{ 'now' | date: '%Y' }} {{ settings.wf_wordmark | default: shop.name | escape }}</small>
@@ -48,6 +50,12 @@
       "id": "markets",
       "label": "Show available markets and languages",
       "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Footer colour scheme",
+      "default": "scheme-3"
     }
   ]
 }

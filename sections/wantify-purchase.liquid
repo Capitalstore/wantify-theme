@@ -7,21 +7,19 @@
 %}
 <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
   <wantify-purchase id="wantify-purchase" class="wf-purchase wf-colour-{{ section.settings.color_scheme }}"
+    data-actions="{{ section.settings.actions }}" data-add-url="{{ routes.cart_add_url }}.js" data-cart-url="{{ routes.cart_url }}" data-view-cart="{{ 'wantify.interface.cart' | t | escape }}" data-cart-label="{{ 'wantify.interface.add_cart' | t | escape }}"
     data-section="{{ section.id }}" data-url="{{ product.url }}" data-currency="{{ cart.currency.iso_code | default: localization.country.currency.iso_code }}"
     data-country="{{ localization.country.iso_code }}" data-language="{{ request.locale.iso_code }}" data-selling-plan="{{ product.requires_selling_plan }}"
-    data-savings="{{ section.settings.savings }}" data-buy-label="{{ section.settings.buy_text | escape }}"
+    data-savings="{{ section.settings.savings }}" data-offer-savings="{{ section.settings.offer_savings }}" data-buy-label="{{ section.settings.buy_text | escape }}"
     style="--wf-sticky-bg:{{ section.settings.sticky_bg }};--wf-sticky-ink:{{ section.settings.sticky_ink }}">
     <script type="application/json" data-i18n>{
-      {% assign keys = 'unavailable,save,opening,updating,selection,continue_at,resolving,load_failed,retry,editor,changed,timeout,open_failed,offline,stock,market,secure_url' | split: ',' %}
+      {% assign keys = 'unavailable,save,opening,updating,selection,continue_at,resolving,load_failed,retry,editor,changed,timeout,open_failed,offline,stock,market,secure_url,adding,cart_error' | split: ',' %}
       {% for key in keys %}{% assign translation = key | prepend: 'wantify.purchase.' %}{{ key | json }}:{{ translation | t | json }}{% unless forloop.last %},{% endunless %}{% endfor %}
     }</script>
-    <div class="wf-wrap wf-hero wf-media-{{ section.settings.fit }}">
-      {% if section.settings.gallery %}{% render 'wantify-gallery', item: product, zoom: section.settings.zoom %}{% endif %}
-      <div class="wf-details" id="wantify-choices" tabindex="-1">
-        {% if section.settings.kicker != blank %}<p class="wf-kicker">{{ section.settings.kicker | escape }}</p>{% endif %}
-        {% if section.settings.rating and rating != blank and count > 0 %}
-          <p class="wf-rating"><span aria-hidden="true">★</span> {{ rating.rating }} / {{ rating.scale_max }} ({{ count }} {{ 'wantify.interface.reviews' | t }})</p>
-        {% endif %}
+    <div class="wf-wrap wf-hero wf-media-{{ section.settings.fit }} wf-ratio-{{ section.settings.ratio }} wf-mobile-{{ section.settings.mobile_ratio }}" style="--wf-natural-ratio:{{ product.featured_image.aspect_ratio | default: 1 }}">
+      <header class="wf-product-intro">
+        {% assign category = section.settings.kicker | default: product.type %}
+        {% if category != blank %}<p class="wf-kicker">{{ category | escape }}</p>{% endif %}
         <h1 class="wf-display">{{ section.settings.heading | default: product.title | escape }}</h1>
         {% if section.settings.show_summary %}
           {% if summary != blank %}<p class="wf-lead">{{ summary | escape | newline_to_br }}</p>
@@ -31,23 +29,43 @@
           {% if section.settings.compare %}<del data-compare hidden></del>{% endif %}
           {% if section.settings.savings %}<span class="wf-pill" data-saving hidden></span>{% endif %}
         </div>
+        {% if section.settings.rating and rating != blank and count > 0 %}
+          <p class="wf-rating"><span aria-hidden="true">★</span> {{ rating.rating }} / {{ rating.scale_max }} ({{ count }} {{ 'wantify.interface.reviews' | t }})</p>
+        {% endif %}
+      </header>
+      {% if section.settings.gallery %}{% render 'wantify-gallery', item: product, zoom: section.settings.zoom %}{% endif %}
+      <div class="wf-details" id="wantify-choices" tabindex="-1">
+        <div class="wf-benefits">
         {% for block in section.blocks %}
           {% case block.type %}
-            {% when 'benefit' %}{% if block.settings.visible and block.settings.text != blank %}
+            {% when 'benefit' %}
+              {% assign benefit_text = block.settings.text %}
+              {% if benefit_text == blank and block.settings.metafield != 'none' and block.settings.metafield != blank %}
+                {% assign benefit_key = block.settings.metafield %}
+                {% assign benefit_text = product.metafields.wantify[benefit_key].value %}
+              {% endif %}
+              {% if block.settings.visible and benefit_text != blank %}
               <div class="wf-benefit" {{ block.shopify_attributes }}>
                 {% if block.settings.image %}{{ block.settings.image | image_url: width: 72 | image_tag: width: 22, height: 22, loading: 'lazy', alt: '' }}
-                {% else %}{% render 'icon-accordion', icon: block.settings.icon %}{% endif %}{{ block.settings.text | escape }}
+                {% else %}{% render 'icon-accordion', icon: block.settings.icon %}{% endif %}{{ benefit_text | escape }}
               </div>{% endif %}
             {% when '@app' %}{% render block %}
           {% endcase %}
         {% endfor %}
+        </div>
         <form class="wf-form" data-purchase-form>
           <fieldset class="wf-controls" data-controls><legend class="wf-sr">{{ 'wantify.interface.purchase_options' | t }}</legend>
             {% render 'wantify-options', item: product %}
+            {% assign size_guide = product.metafields.wantify.size_guide %}
+            {% if section.settings.size_page != blank or size_guide.value != blank %}
+              <button type="button" class="wf-text-btn wf-guide-open" data-open-guide>{{ 'wantify.interface.size_guide' | t }}</button>
+              <dialog class="wf-dialog wf-guide" aria-label="{{ 'wantify.interface.size_guide' | t }}">
+                <button type="button" class="wf-text-btn" data-close-guide>{{ 'wantify.interface.close' | t }} ×</button>
+                <h2>{{ 'wantify.interface.size_guide' | t }}</h2>
+                <div class="wf-prose">{% if size_guide.value != blank %}{{ size_guide | metafield_tag }}{% else %}{{ section.settings.size_page.content }}{% endif %}</div>
+              </dialog>
+            {% endif %}
             {% render 'wantify-offers', section: section, item: product %}
-            <label class="wf-quantity" data-custom="{{ section.settings.quantity }}"{% unless section.settings.quantity %} hidden{% endunless %}>{{ 'wantify.interface.quantity' | t }}
-              <input type="number" inputmode="numeric" data-quantity value="{{ variant.quantity_rule.min | default: 1 }}" min="{{ variant.quantity_rule.min | default: 1 }}" step="{{ variant.quantity_rule.increment | default: 1 }}" required>
-            </label>
             {% if section.settings.upsell and extra != blank and extra.variants_count <= 250 and extra.requires_selling_plan != true %}
               <div class="wf-extra"><label>
                 <input type="checkbox" data-upsell>
@@ -57,14 +75,27 @@
               </label>{% render 'wantify-extra-variants', item: extra, label: extra.title %}</div>
             {% endif %}
           </fieldset>
-          <div class="wf-total"><span>{{ 'wantify.interface.subtotal' | t }}</span><strong data-total aria-live="polite">{{ variant.price | money_with_currency }}</strong></div>
-          <button type="submit" class="wf-btn wf-buy" data-buy disabled><span data-button-text>{{ section.settings.buy_text | escape }}</span><span aria-hidden="true">→</span></button>
+          <div class="wf-purchase-actions">
+            <div class="wf-quantity" data-custom="{{ section.settings.quantity }}"{% unless section.settings.quantity %} hidden{% endunless %}>
+              <button type="button" data-step="-1" aria-label="{{ 'wantify.interface.decrease' | t }}">−</button>
+              <input type="number" aria-label="{{ 'wantify.interface.quantity' | t }}" inputmode="numeric" data-quantity value="{{ variant.quantity_rule.min | default: 1 }}" min="{{ variant.quantity_rule.min | default: 1 }}" step="{{ variant.quantity_rule.increment | default: 1 }}" required>
+              <button type="button" data-step="1" aria-label="{{ 'wantify.interface.increase' | t }}">+</button>
+            </div>
+            <button type="submit" class="wf-btn wf-buy" data-buy disabled>
+              <span data-button-text>{{ section.settings.buy_text | escape }}</span>
+              <span class="wf-button-price"><span class="wf-sr">{{ 'wantify.interface.subtotal' | t }}</span><strong data-total>{{ variant.price | money_with_currency }}</strong><span aria-hidden="true">→</span></span>
+            </button>
+          </div>
+          {% if section.settings.actions == 'both' %}<button type="button" data-cart-add class="wf-cart-action" disabled>{{ 'wantify.interface.add_cart' | t }}</button>{% endif %}
           <p class="wf-status" role="status" aria-live="polite" data-status></p>
           <noscript><p>{{ 'wantify.interface.js_required' | t }}</p></noscript>
         </form>
+        <div class="wf-reassurance">
         {% if section.settings.secure %}<p class="wf-secure">{% render 'icon-accordion', icon: 'lock' %} {{ 'wantify.interface.secure' | t }}</p>{% endif %}
         {% if section.settings.payments %}{% render 'wantify-payments' %}{% endif %}
+        </div>
         {% if section.settings.delivery != blank %}<p class="wf-detail-note">{% render 'icon-accordion', icon: 'truck' %}{{ section.settings.delivery | escape }}</p>{% endif %}
+        {% if section.settings.returns != blank %}<p class="wf-detail-note">{% render 'icon-accordion', icon: 'return' %}{{ section.settings.returns | escape }}</p>{% endif %}
         {% if section.settings.guarantee != blank %}<p class="wf-detail-note">{% render 'icon-accordion', icon: 'return' %}{{ section.settings.guarantee | escape }}</p>{% endif %}
       </div>
     </div>
@@ -146,6 +177,54 @@
       "default": "cover"
     },
     {
+      "type": "select",
+      "id": "ratio",
+      "label": "Desktop gallery frame",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        },
+        {
+          "value": "natural",
+          "label": "First image ratio"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "mobile_ratio",
+      "label": "Mobile gallery frame",
+      "options": [
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        },
+        {
+          "value": "natural",
+          "label": "First image ratio"
+        }
+      ],
+      "default": "square"
+    },
+    {
       "type": "checkbox",
       "id": "rating",
       "label": "Show supplied review rating",
@@ -169,6 +248,26 @@
     },
     {
       "type": "select",
+      "id": "offer_savings",
+      "label": "Savings on offer cards",
+      "options": [
+        {
+          "value": "amount",
+          "label": "Amount"
+        },
+        {
+          "value": "percentage",
+          "label": "Percentage"
+        },
+        {
+          "value": "both",
+          "label": "Amount and percentage"
+        }
+      ],
+      "default": "amount"
+    },
+    {
+      "type": "select",
       "id": "picker",
       "label": "Variant selector",
       "options": [
@@ -182,6 +281,11 @@
         }
       ],
       "default": "chips"
+    },
+    {
+      "type": "page",
+      "id": "size_page",
+      "label": "Size guide page"
     },
     {
       "type": "checkbox",
@@ -218,6 +322,26 @@
       "id": "buy_text",
       "label": "Buy button",
       "default": "Buy now"
+    },
+    {
+      "type": "select",
+      "id": "actions",
+      "label": "Purchase buttons",
+      "options": [
+        {
+          "value": "checkout",
+          "label": "Buy now"
+        },
+        {
+          "value": "both",
+          "label": "Buy now and Add to cart"
+        },
+        {
+          "value": "cart",
+          "label": "Add to cart"
+        }
+      ],
+      "default": "checkout"
     },
     {
       "type": "header",
@@ -261,6 +385,11 @@
       "label": "Delivery information"
     },
     {
+      "type": "textarea",
+      "id": "returns",
+      "label": "Returns information"
+    },
+    {
       "type": "text",
       "id": "guarantee",
       "label": "Guarantee information"
@@ -286,7 +415,7 @@
         },
         {
           "value": "outside",
-          "label": "Whenever purchase controls are out of view"
+          "label": "Whenever the purchase button is out of view"
         }
       ],
       "default": "after"
@@ -319,6 +448,38 @@
           "type": "text",
           "id": "text",
           "label": "Benefit"
+        },
+        {
+          "type": "select",
+          "id": "metafield",
+          "label": "Product benefit when text is empty",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "benefit_1",
+              "label": "wantify.benefit_1"
+            },
+            {
+              "value": "benefit_2",
+              "label": "wantify.benefit_2"
+            },
+            {
+              "value": "benefit_3",
+              "label": "wantify.benefit_3"
+            },
+            {
+              "value": "benefit_4",
+              "label": "wantify.benefit_4"
+            },
+            {
+              "value": "benefit_5",
+              "label": "wantify.benefit_5"
+            }
+          ],
+          "default": "none"
         },
         {
           "type": "select",

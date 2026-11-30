@@ -2,6 +2,8 @@
 
 ## Create and assign the template
 
+The default product template already uses the 2.0 purchase hero. The `wantify` template provides a starting point for independent campaigns. The `dawn` template retains the original product layout.
+
 1. Open the Wantify theme editor. Select **Products → wantify** and choose a real preview product in the editor.
 2. Select **Create template**. Enter a distinct name such as `reading-lamp`. In **Based on**, choose `wantify`. The source template carries the dedicated layout with it.
 3. Save the template. In **Products**, open the intended product and choose the new **Theme template**. Save the product.
@@ -21,7 +23,7 @@ For source-controlled changes, copy `templates/product.wantify.json` to `templat
 | One product | Title, media, description, variant prices, stock, metafield values | Product record |
 | One independent campaign | Palette selection, headlines, benefit icons, FAQ, guarantees, videos, custom code and unique pack mapping | A dedicated alternate product template, with optional product metafields |
 
-A template edit reaches all products assigned to it. Creating separate templates gives each campaign its own settings and order. For a distinct palette, create a separate scheme and select it in that campaign's sections. The header, footer and global typography are shared brand settings.
+A template edit reaches all products assigned to it. Creating separate templates gives each campaign its own settings and order. For a distinct palette, create a separate scheme and select it in that campaign's sections. Wantify product landing pages share their landing header. The homepage has separate header settings. The footer and global typography are shared.
 
 For a repeatable summary, create a product metafield under **Settings → Custom data → Products** with namespace and key `wantify.summary` and type **Multi-line text**. Enter a value on each product. The hero reads the summary after any explicit section override. Suitable image, product-reference and text metafields can also be connected using the dynamic-source icon beside compatible editor settings. Metafields store content. The JSON template determines section ordering.
 

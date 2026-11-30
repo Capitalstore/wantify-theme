@@ -12,11 +12,11 @@
         </select>
       </label>
       {% else %}
-      <fieldset class="wf-field"><legend>{{ option.name | escape }}</legend><div class="wf-chips">
+      <fieldset class="wf-field wf-option"><legend>{{ option.name | escape }}{% if option.selected_value != blank %}<span> / {{ option.selected_value | escape }}</span>{% endif %}</legend><div class="wf-chips">
         {% for value in option.values %}
-          <label class="wf-chip">
+          <label class="wf-chip{% if section.settings.swatches %}{% if value.swatch.color or value.swatch.image %} wf-swatch{% endif %}{% endif %}" title="{{ value | escape }}">
             <input type="radio" name="option-{{ section.id }}-{{ option.position }}" value="{{ value.id }}" data-option{% if value.selected %} checked{% endif %}>
-            <span>{% if section.settings.swatches and value.swatch.image %}{{ value.swatch.image | image_url: width: 60 | image_tag: width: 18, height: 18, alt: '' }}{% elsif section.settings.swatches and value.swatch.color %}<i style="background:rgb({{ value.swatch.color.rgb }})"></i>{% endif %}{{ value | escape }}</span>
+            <span>{% if section.settings.swatches and value.swatch.image %}{{ value.swatch.image | image_url: width: 60 | image_tag: width: 18, height: 18, alt: '' }}{% elsif section.settings.swatches and value.swatch.color %}<i style="background:rgb({{ value.swatch.color.rgb }})"></i>{% endif %}<b>{{ value | escape }}</b></span>
           </label>
         {% endfor %}
       </div></fieldset>

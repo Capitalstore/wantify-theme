@@ -5,7 +5,7 @@
   <div class="wf-products" style="--wf-columns:{{ selection.products_count | at_most: section.settings.limit | at_most: 4 | at_least: 1 }}">{% for item in selection.products limit: section.settings.limit %}
     <a class="wf-product-card" href="{{ item.url }}">
       {% if item.featured_image %}{{ item.featured_image | image_url: width: 850 | image_tag: loading: 'lazy', widths: '240, 400, 600, 850', sizes: '(min-width: 800px) 24vw, 47vw' }}{% endif %}
-      <h3>{{ item.title | escape }}</h3><span>{% if item.price_varies %}From {% endif %}{{ item.price_min | money_with_currency }}</span>
+      <div class="wf-card-meta"><div>{% if item.type != blank %}<small class="wf-kicker">{{ item.type | escape }}</small>{% endif %}<h3>{{ item.title | escape }}</h3></div><span>{% if item.price_varies %}From {% endif %}{{ item.price_min | money_with_currency }}</span></div>
     </a>
   {% else %}<p>Select a collection with published products.</p>{% endfor %}</div>
 </section>{% endif %}

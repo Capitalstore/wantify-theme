@@ -3,7 +3,7 @@
 Copy the text below, fill in the product details and attach the media or source information you have permission to use.
 
 ```text
-Build editorial landing-page content for my Wantify Theme 1.0 Shopify product template. The customer arrives from a social video. Write mobile-first British English unless I specify another locale.
+Build editorial landing-page content for my Wantify Theme 2.0 Shopify product template. The customer arrives from a social video. Write mobile-first British English unless I specify another locale.
 
 Product name and intended audience:
 Product description and verified features:

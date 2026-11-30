@@ -9,8 +9,8 @@
           "settings": {
             "background": "#FAF8F4",
             "background_gradient": "",
-            "text": "#231F1C",
-            "button": "#25221F",
+            "text": "#28241F",
+            "button": "#472C32",
             "button_label": "#FFFFFF",
             "secondary_button_label": "#121212",
             "shadow": "#121212"
@@ -18,10 +18,10 @@
         },
         "scheme-2": {
           "settings": {
-            "background": "#EFE9DF",
+            "background": "#EDE9E0",
             "background_gradient": "",
-            "text": "#231F1C",
-            "button": "#25221F",
+            "text": "#322D26",
+            "button": "#302822",
             "button_label": "#FFFFFF",
             "secondary_button_label": "#121212",
             "shadow": "#121212"
@@ -29,11 +29,11 @@
         },
         "scheme-3": {
           "settings": {
-            "background": "#242833",
+            "background": "#432B30",
             "background_gradient": "",
-            "text": "#FFFFFF",
-            "button": "#FFFFFF",
-            "button_label": "#000000",
+            "text": "#F9F4EA",
+            "button": "#F9F4EA",
+            "button_label": "#30252A",
             "secondary_button_label": "#FFFFFF",
             "shadow": "#121212"
           }
@@ -65,7 +65,7 @@
       "heading_scale": 100,
       "type_body_font": "inter_n4",
       "body_scale": 100,
-      "page_width": 1400,
+      "page_width": 1600,
       "spacing_sections": 0,
       "spacing_grid_horizontal": 8,
       "spacing_grid_vertical": 8,
@@ -73,7 +73,7 @@
       "animations_hover_elements": "none",
       "buttons_border_thickness": 1,
       "buttons_border_opacity": 100,
-      "buttons_radius": 12,
+      "buttons_radius": 0,
       "buttons_shadow_opacity": 0,
       "buttons_shadow_horizontal_offset": 0,
       "buttons_shadow_vertical_offset": 4,
@@ -98,7 +98,7 @@
       "card_color_scheme": "scheme-2",
       "card_border_thickness": 0,
       "card_border_opacity": 10,
-      "card_corner_radius": 14,
+      "card_corner_radius": 0,
       "card_shadow_opacity": 0,
       "card_shadow_horizontal_offset": 0,
       "card_shadow_vertical_offset": 4,
