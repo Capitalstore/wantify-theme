@@ -1,4 +1,8 @@
-# Wantify Theme 2.0.0
+# Wantify Theme 2.1.0
+
+The homepage and product landing pages each have their own header in the theme editor. Choose Classic, Premium, Minimal landing or Logo only. Configure alignment and sizing separately for desktop and mobile, upload a logo, and adjust header spacing, colours, navigation, actions, announcements and scroll behaviour. Product landing pages open with a centred logo and a customer care link. The homepage uses the Classic preset.
+
+## Wantify Theme 2.0.0
 
 The default product page opens with the product name, positioning and price on phones. On wider screens, the photographic gallery sits alongside the purchase panel. The gallery includes a thumbnail strip, swipe navigation, variant-linked frames and a two-level image viewer. Each product can use its own benefits, size guide, set offers, accessory, delivery text and returns information.
 

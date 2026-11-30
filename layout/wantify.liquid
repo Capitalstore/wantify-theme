@@ -41,13 +41,19 @@
       {% endfor %}
     {% endstyle %}
     {{ 'wantify.css' | asset_url | stylesheet_tag }}
+    {{ 'wantify-header.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'wantify-header.js' | asset_url }}" defer="defer"></script>
     {% if request.page_type == 'product' %}
       <script src="{{ 'wantify-purchase.js' | asset_url }}" type="module"></script>
     {% endif %}
   </head>
   <body class="wf-site wf-page-{{ request.page_type }}">
     <a class="wf-skip" href="#MainContent">{{ 'accessibility.skip_to_text' | t }}</a>
-    {% section 'wantify-brand' %}
+    {% if request.page_type == 'product' %}
+      {% sections 'wantify-landing-header' %}
+    {% else %}
+      {% section 'wantify-brand' %}
+    {% endif %}
     <main id="MainContent" tabindex="-1" data-template="{{ template.name }}">{{ content_for_layout }}</main>
     {% section 'wantify-service' %}
   </body>

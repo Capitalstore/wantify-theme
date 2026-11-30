@@ -2,7 +2,7 @@
   {
     "name": "theme_info",
     "theme_name": "Wantify Theme",
-    "theme_version": "2.0.0",
+    "theme_version": "2.1.0",
     "theme_author": "Wantify",
     "theme_documentation_url": "https://github.com/Capitalstore/wantify-theme",
     "theme_support_url": "https://github.com/Capitalstore/wantify-theme/issues"
@@ -1474,7 +1474,7 @@
         "type": "text",
         "id": "wf_wordmark",
         "label": "Brand name",
-        "default": "Wantify"
+        "info": "Leave empty to use your Shopify store name."
       },
       {
         "type": "range",

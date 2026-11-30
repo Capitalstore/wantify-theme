@@ -1,0 +1,15 @@
+{
+  "name": "Product landing header",
+  "type": "header",
+  "sections": {
+    "brand": {
+      "type": "wantify-brand",
+      "settings": {
+        "header_preset": "landing"
+      }
+    }
+  },
+  "order": [
+    "brand"
+  ]
+}

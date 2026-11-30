@@ -1,33 +1,574 @@
-{% if section.settings.notice != blank %}
-  <div class="wf-notice">{{ section.settings.notice | escape }}</div>
+{% liquid
+  assign options = section.settings
+  assign preset = options.header_preset
+  assign preset_alignment = 'center'
+  assign preset_nav = 'off'
+  assign preset_hamburger = 'off'
+  assign preset_support = 'off'
+  if preset == 'classic' or preset == 'premium'
+    assign preset_nav = 'both'
+    if options.menu == blank
+      assign preset_support = 'text'
+    endif
+    if preset == 'classic'
+      assign preset_alignment = 'left'
+    else
+      assign preset_nav = 'desktop'
+      assign preset_hamburger = 'mobile'
+    endif
+  elsif preset == 'landing'
+    assign preset_support = 'text'
+  endif
+  assign desktop = options.align_desktop
+  assign mobile = options.align_mobile
+  if desktop == 'preset'
+    assign desktop = preset_alignment
+  endif
+  if mobile == 'preset'
+    assign mobile = preset_alignment
+  endif
+  assign navigation = options.navigation
+  assign hamburger = options.hamburger
+  assign support = options.support_style
+  if navigation == 'preset'
+    assign navigation = preset_nav
+  endif
+  if hamburger == 'preset'
+    assign hamburger = preset_hamburger
+  endif
+  if support == 'preset'
+    assign support = preset_support
+  endif
+  assign support_label = options.support_label
+  if support_label == blank
+    assign support_label = 'wantify.interface.customer_care' | t
+  endif
+  assign catalogue_label = options.catalogue_label
+  if catalogue_label == blank
+    assign catalogue_label = 'wantify.interface.shop_all' | t
+  endif
+  assign logo = options.header_logo | default: settings.logo
+  assign brand = options.wordmark | default: settings.wf_wordmark | default: shop.name
+  assign desktop_width = options.logo_desktop | default: 0
+  assign mobile_width = options.logo_mobile | default: 0
+  assign show_search = options.search
+  assign show_cart = options.cart
+  assign show_account = false
+  if options.account and shop.customer_accounts_enabled
+    assign show_account = true
+  endif
+  if preset == 'logo'
+    assign navigation = 'off'
+    assign hamburger = 'off'
+    assign support = 'off'
+    assign show_search = false
+    assign show_cart = false
+    assign show_account = false
+  endif
+  assign tools_count = 0
+  if support != 'off'
+    assign tools_count = tools_count | plus: 1
+  endif
+  if show_search
+    assign tools_count = tools_count | plus: 1
+  endif
+  if show_cart
+    assign tools_count = tools_count | plus: 1
+  endif
+  if show_account
+    assign tools_count = tools_count | plus: 1
+  endif
+%}
+{% if options.show_header %}
+  <header class="wf-head wf-colour-{{ options.color_scheme }}{% if options.sticky %} wf-head--sticky{% endif %}{% if options.background == 'transparent' %} wf-head--transparent{% endif %}{% if options.border %} wf-head--border{% endif %}{% if tools_count >= 3 %} wf-head--many-tools{% endif %}"
+    data-desktop="{{ desktop }}" data-mobile="{{ mobile }}"
+    style="
+      --head-desktop-height:{{ options.height_desktop }}px; --head-mobile-height:{{ options.height_mobile }}px;
+      --head-padding:{{ options.padding_vertical }}px; --head-gap:{{ options.spacing }}px; --head-mobile-gap:{{ options.spacing_mobile }}px;
+      {% if options.inset > 0 %}--head-inset:{{ options.inset }}px;{% endif %}
+      --head-icon:{{ options.icon_size }}px; --head-icon-colour:{{ options.icon_color | default: 'currentColor' }};
+      --head-notice-bg:{{ options.notice_bg }}; --head-notice-ink:{{ options.notice_ink }};
+      --head-logo-desktop:{% if desktop_width > 0 %}{{ desktop_width }}{% else %}{{ settings.logo_width }}{% endif %}px;
+      --head-logo-mobile:{% if mobile_width > 0 %}{{ mobile_width }}{% else %}{{ settings.logo_width }}{% endif %}px;
+      {% if desktop_width > 0 %}--head-text-desktop:{{ desktop_width | times: 0.28 }}px;{% endif %}
+      {% if mobile_width > 0 %}--head-text-mobile:{{ mobile_width | times: 0.28 }}px;{% endif %}">
+    {% if options.show_notice and options.notice != blank and preset != 'logo' %}
+      <div class="wf-head__notice">{% if options.notice_link != blank %}<a href="{{ options.notice_link | escape }}">{{ options.notice | escape }}</a>{% else %}{{ options.notice | escape }}{% endif %}</div>
+    {% endif %}
+    <div class="wf-wrap wf-mast">
+      {% capture mark %}
+        {% if logo %}
+          {{ logo | image_url: width: 1000 | image_tag: widths: '80,120,180,240,360,500,720,1000', alt: brand, loading: 'eager' }}
+        {% else %}{{ brand | escape }}{% endif %}
+      {% endcapture %}
+      {% if request.page_type == 'index' %}
+        <a class="wf-mark wf-head__brand" href="{{ routes.root_url }}" aria-label="{{ brand | escape }}">{{ mark }}</a>
+      {% else %}
+        <span class="wf-mark wf-head__brand">{{ mark }}</span>
+      {% endif %}
+      <div class="wf-head__leading">
+        {% if hamburger != 'off' %}
+          <details class="wf-head__menu wf-head__drawer wf-show-{{ hamburger }}">
+            <summary class="wf-head__icon" aria-label="{{ 'sections.header.menu' | t }}">{{ 'icon-hamburger.svg' | inline_asset_content }}</summary>
+            <nav class="wf-head__panel" aria-label="{{ 'sections.header.menu' | t }}">
+              {% render 'wantify-header-links', menu: options.menu, fallback_label: catalogue_label, fallback_url: options.catalogue_url %}
+            </nav>
+          </details>
+        {% endif %}
+        {% if navigation != 'off' %}
+          <nav class="wf-head__inline wf-show-{{ navigation }}" aria-label="{{ 'wantify.interface.store' | t }}">
+            {% render 'wantify-header-links', menu: options.menu, fallback_label: catalogue_label, fallback_url: options.catalogue_url %}
+          </nav>
+        {% endif %}
+      </div>
+      <div class="wf-head__tools">
+        {% if show_search %}<a class="wf-head__icon" href="{{ routes.search_url }}" aria-label="{{ 'general.search.search' | t }}">{{ 'icon-search.svg' | inline_asset_content }}</a>{% endif %}
+        {% if show_account %}<a class="wf-head__icon" href="{{ routes.account_url }}" aria-label="{{ 'customer.account.title' | t }}">{{ 'icon-account.svg' | inline_asset_content }}</a>{% endif %}
+        {% if show_cart %}<a class="wf-head__icon" href="{{ routes.cart_url }}" aria-label="{{ 'templates.cart.cart' | t }}">{{ 'icon-cart.svg' | inline_asset_content }}</a>{% endif %}
+        {% if support != 'off' %}
+          <a class="{% if support == 'icon' %}wf-head__icon{% else %}wf-head__support{% endif %}" href="{{ options.support_url | default: '#wantify-service' | escape }}"{% if support == 'icon' %} aria-label="{{ support_label | escape }}"{% endif %}>
+            {% if support == 'icon' %}{{ 'icon-chat-bubble.svg' | inline_asset_content }}
+            {% else %}{{ support_label | escape }}{% if request.page_type == 'product' %}<span class="wf-inline-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>{% endif %}{% endif %}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
 {% endif %}
-<header class="wf-wrap wf-mast">
-  {% capture mark %}
-    {% if settings.logo %}
-      {{ settings.logo | image_url: width: 600 | image_tag: widths: '100, 200, 300, 600', style: 'max-width:100%;height:auto', width: settings.logo_width, alt: shop.name }}
-    {% else %}{{ settings.wf_wordmark | default: shop.name | escape }}{% endif %}
-  {% endcapture %}
-  {% if request.page_type == 'index' %}
-    <a class="wf-mark" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">{{ mark }}</a>
-    <nav aria-label="{{ 'wantify.interface.store' | t }}">{% if section.settings.menu != blank %}{% for link in section.settings.menu.links limit: 5 %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}{% else %}<a href="{{ routes.all_products_collection_url }}">{{ 'wantify.interface.shop_all' | t }}</a><a href="#wantify-service">{{ 'wantify.interface.customer_care' | t }}</a>{% endif %}</nav>
-  {% else %}
-    <span class="wf-mark">{{ mark }}</span><a class="wf-help" href="#wantify-service">{{ 'wantify.interface.help' | t }} <span class="wf-inline-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span></a>
-  {% endif %}
-</header>
 
 {% schema %}
 {
-  "name": "Wantify brand header",
+  "name": "Wantify header",
+  "class": "wf-header-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
   "settings": [
     {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show header",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "header_preset",
+      "label": "Header preset",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Classic · left logo"
+        },
+        {
+          "value": "premium",
+          "label": "Premium · centred logo"
+        },
+        {
+          "value": "landing",
+          "label": "Minimal landing · support"
+        },
+        {
+          "value": "logo",
+          "label": "Logo only"
+        }
+      ],
+      "default": "classic"
+    },
+    {
+      "type": "paragraph",
+      "content": "The preset sets the initial logo position, navigation and support. Logo only hides all links, icons and announcements except the homepage logo link."
+    },
+    {
+      "type": "header",
+      "content": "Brand"
+    },
+    {
+      "type": "image_picker",
+      "id": "header_logo",
+      "label": "Logo image",
+      "info": "Falls back to the store logo."
+    },
+    {
       "type": "text",
-      "id": "notice",
-      "label": "Announcement"
+      "id": "wordmark",
+      "label": "Wordmark",
+      "info": "Used without an image. Leave empty for the store brand name."
+    },
+    {
+      "type": "select",
+      "id": "align_desktop",
+      "label": "Desktop logo position",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Use preset"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "preset"
+    },
+    {
+      "type": "select",
+      "id": "align_mobile",
+      "label": "Mobile logo position",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Use preset"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "preset"
+    },
+    {
+      "type": "range",
+      "id": "logo_desktop",
+      "label": "Desktop logo width",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 0,
+      "info": "Use 0 for the store logo width or default wordmark size."
+    },
+    {
+      "type": "range",
+      "id": "logo_mobile",
+      "label": "Mobile logo width",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 0,
+      "info": "Use 0 for the store logo width or default wordmark size."
+    },
+    {
+      "type": "header",
+      "content": "Layout and appearance"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Header background",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "transparent",
+          "label": "Transparent"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Keep header visible on scroll",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "border",
+      "label": "Show bottom border",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "label": "Desktop minimum height",
+      "min": 42,
+      "max": 142,
+      "step": 2,
+      "unit": "px",
+      "default": 74
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Mobile minimum height",
+      "min": 44,
+      "max": 104,
+      "step": 2,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "label": "Vertical padding",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "inset",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "info": "Use 0 for the responsive page gutters."
+    },
+    {
+      "type": "range",
+      "id": "spacing",
+      "label": "Desktop item spacing",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "spacing_mobile",
+      "label": "Mobile item spacing",
+      "min": 2,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Navigation and actions"
     },
     {
       "type": "link_list",
       "id": "menu",
-      "label": "Homepage navigation"
+      "label": "Navigation menu"
+    },
+    {
+      "type": "select",
+      "id": "navigation",
+      "label": "Inline navigation",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Use preset"
+        },
+        {
+          "value": "both",
+          "label": "Desktop and mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop only"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile only"
+        },
+        {
+          "value": "off",
+          "label": "Hidden"
+        }
+      ],
+      "default": "preset"
+    },
+    {
+      "type": "select",
+      "id": "hamburger",
+      "label": "Hamburger menu",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Use preset"
+        },
+        {
+          "value": "both",
+          "label": "Desktop and mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop only"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile only"
+        },
+        {
+          "value": "off",
+          "label": "Hidden"
+        }
+      ],
+      "default": "preset"
+    },
+    {
+      "type": "text",
+      "id": "catalogue_label",
+      "label": "Link label when no menu is selected"
+    },
+    {
+      "type": "url",
+      "id": "catalogue_url",
+      "label": "Link destination when no menu is selected",
+      "info": "Defaults to the catalogue in the active market."
+    },
+    {
+      "type": "checkbox",
+      "id": "search",
+      "label": "Show search",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "cart",
+      "label": "Show cart",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "account",
+      "label": "Show customer account",
+      "default": false,
+      "info": "Requires enabled Shopify customer accounts."
+    },
+    {
+      "type": "select",
+      "id": "support_style",
+      "label": "Customer support",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Use preset"
+        },
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "icon",
+          "label": "Icon"
+        },
+        {
+          "value": "off",
+          "label": "Hidden"
+        }
+      ],
+      "default": "preset"
+    },
+    {
+      "type": "text",
+      "id": "support_label",
+      "label": "Customer support label"
+    },
+    {
+      "type": "url",
+      "id": "support_url",
+      "label": "Customer support destination",
+      "info": "Defaults to customer care on this page."
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon colour",
+      "info": "Defaults to the selected colour scheme."
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Announcement"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_notice",
+      "label": "Show announcement",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "notice",
+      "label": "Announcement text"
+    },
+    {
+      "type": "url",
+      "id": "notice_link",
+      "label": "Announcement link"
+    },
+    {
+      "type": "color",
+      "id": "notice_bg",
+      "label": "Announcement background",
+      "default": "#30282A"
+    },
+    {
+      "type": "color",
+      "id": "notice_ink",
+      "label": "Announcement text colour",
+      "default": "#FFF9EE"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Classic · left logo",
+      "settings": {
+        "header_preset": "classic"
+      }
+    },
+    {
+      "name": "Premium · centred logo",
+      "settings": {
+        "header_preset": "premium"
+      }
+    },
+    {
+      "name": "Minimal landing · support",
+      "settings": {
+        "header_preset": "landing"
+      }
+    },
+    {
+      "name": "Logo only",
+      "settings": {
+        "header_preset": "logo"
+      }
     }
   ]
 }

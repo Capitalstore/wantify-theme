@@ -130,12 +130,23 @@ const heroConfig = {
   },
   block_order:['finish','shade','base','pair','trio']
 };
-function page(name, context, template, changes={}) {
+function page(name, context, template, changes={}, headerSettings={}) {
   const content = template.order.filter(id => !template.sections[id].disabled).map(id => {
     const cfg = changes[id] || template.sections[id];
     return section(cfg.type || template.sections[id].type,cfg,context,id);
   }).join('\n');
-  const shell = read('layout/wantify.liquid').replace(/{% section '([^']+)' %}/g,(_,type) => section(type,{},context))
+  const wrapHeader = markup => '<div class="shopify-section wf-header-section">'+markup+'</div>';
+  const shell = read('layout/wantify.liquid')
+    .replace(/{% sections '([^']+)' %}/g,(_,file) => {
+      const group = json('sections/'+file+'.json');
+      return group.order.map(id => {
+        const cfg = group.sections[id];
+        return wrapHeader(section(cfg.type,{...cfg,settings:{...cfg.settings,...headerSettings.landing}},context,id));
+      }).join('');
+    })
+    .replace(/{% section '([^']+)' %}/g,(_,type) => type === 'wantify-brand'
+      ? wrapHeader(section(type,{settings:headerSettings.home},context))
+      : section(type,{},context))
     .replaceAll('{% style %}','<style>').replaceAll('{% endstyle %}','</style>')
     .replace("{% render 'wantify-standard-events' %}",'');
   fs.writeFileSync(path.join(out,name+'.html'),render(shell,{...context,page_title:context.product?.title||'Wantify',content_for_layout:content}));
@@ -177,3 +188,23 @@ if (process.argv[3]) {
   const {renderDawn} = await import('./render-dawn.mjs');
   renderDawn(path.resolve(process.argv[3]), out, ctx, filters);
 }
+
+// Both static-home and product-group headers render from the same section source.
+const menu = {links:[
+  {title:'Living',url:'/collections/living',links:[{title:'Lighting',url:'/collections/lighting',links:[{title:'Table lamps',url:'/collections/table-lamps'}]}]},
+  {title:'New arrivals',url:'/collections/new'}, {title:'Our journal',url:'/blogs/journal'}
+]};
+const headerContext = {...ctx,shop:{...ctx.shop,customer_accounts_enabled:true},
+  routes:{...ctx.routes,search_url:'/en-gb/search',account_url:'/en-gb/account'}};
+const homeContext = {...headerContext,request:{...ctx.request,page_type:'index'},template:{name:'index'}};
+const homeTemplate = json('templates/index.json');
+const fullHeader = {header_preset:'premium',menu,search:true,cart:true,account:true,support_style:'icon',sticky:true,border:true,
+  notice:'Studio collection',notice_link:'/collections/new',icon_size:24,icon_color:'#733641'};
+for (const [name,options] of Object.entries({
+  premium:fullHeader, mixed:{...fullHeader,align_desktop:'right',align_mobile:'left',header_logo:{src:'/assets/icon-search.svg'},logo_desktop:148,logo_mobile:80,spacing:18},
+  reversed:{...fullHeader,align_desktop:'left',align_mobile:'right'},
+  logo:{...fullHeader,header_preset:'logo'}, hidden:{...fullHeader,show_header:false}, overlay:{header_preset:'premium',menu,background:'transparent',sticky:true},
+  custom:{menu,support_style:'text',support_label:'Studio support',support_url:'/pages/support',show_notice:false,notice:'Hidden',height_desktop:98,height_mobile:72,inset:24,padding_vertical:8}
+})) page('header-'+name,homeContext,homeTemplate,{}, {home:options});
+page('header-independent',headerContext,showcase,{hero:visualHero},{home:fullHeader,landing:{wordmark:'Studio',support_label:'Care'}});
+page('header-anonymous',{...homeContext,shop:{...homeContext.shop,name:'Atelier',customer_accounts_enabled:false},settings:{...ctx.settings,wf_wordmark:''}},homeTemplate,{}, {home:{account:true}});

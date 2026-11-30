@@ -1,0 +1,27 @@
+{% doc %}
+  Renders a selected Shopify navigation menu including nested links.
+  @param {linklist} menu - Selected navigation menu.
+  @param {string} fallback_label - Label to use when the menu is empty.
+  @param {string} fallback_url - Optional replacement for the catalogue destination.
+{% enddoc %}
+<ul class="wf-head__links" role="list">
+  {% for link in menu.links %}
+    <li>
+      {% if link.links != blank %}
+        <details class="wf-head__menu wf-head__branch">
+          <summary>{{ link.title | escape }} {{ 'icon-caret.svg' | inline_asset_content }}</summary>
+          <ul class="wf-head__sub" role="list">
+            <li><a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+            {% for child in link.links %}
+              <li><a href="{{ child.url | escape }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                {% if child.links != blank %}<ul role="list">{% for leaf in child.links %}<li><a href="{{ leaf.url | escape }}"{% if leaf.current %} aria-current="page"{% endif %}>{{ leaf.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% else %}<a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>{% endif %}
+    </li>
+  {% else %}
+    <li><a href="{{ fallback_url | default: routes.all_products_collection_url | escape }}">{{ fallback_label | escape }}</a></li>
+  {% endfor %}
+</ul>

@@ -1,8 +1,10 @@
-# Wantify Theme 2.0
+# Wantify Theme 2.1
 
 An Online Store 2.0 theme for a multi-product shop. The default product page pairs a photographic gallery with a configurable purchase panel. On phones the shopper sees the title and price first, can swipe or enlarge the image, and can buy the current selection from the sticky bar. The homepage uses a full-width campaign photograph and an editorial collection grid. Collection, search, cart, blog, contact and password templates come from Dawn 16.2.0.
 
-**[Download the installable theme ZIP](dist/Wantify-Theme-2.0.0.zip)** · [Merchant guide](docs/merchant-guide.md) · [Testing and release status](docs/testing.md)
+**[Download the installable theme ZIP](dist/Wantify-Theme-2.1.0.zip)** · [Merchant guide](docs/merchant-guide.md) · [Testing and release status](docs/testing.md)
+
+The homepage and product landing pages have separate header settings. Product pages default to a centred logo with a customer care link. [Header configuration and presets](docs/merchant-guide.md#configure-the-header)
 
 ## Install in an unpublished theme
 
@@ -27,7 +29,7 @@ An Online Store 2.0 theme for a multi-product shop. The default product page pai
 
 These are Chromium captures of theme sections rendered with an offline catalogue fixture. Product names, variants and prices in the previews are sample data. The installable template reads the merchant's catalogue.
 
-[View all five sizes and the Dawn comparisons](docs/visual-review.md) · [Download all screenshots](dist/Wantify-2.0-visual-previews.zip)
+[Compare the 2.1 headers](docs/previews/headers-2.1.jpg) · [View the 2.0 design review and Dawn comparisons](docs/visual-review.md) · [Download all screenshots](dist/Wantify-2.0-visual-previews.zip)
 
 ## Source and verification
 
@@ -38,10 +40,10 @@ Run these checks from the repository root using Node 24+, Python 3 and Shopify C
 ```sh
 shopify theme check --path .
 node --test tests/order.test.mjs
-python tests/validate.py dist/Wantify-Theme-2.0.0.zip
+python tests/validate.py dist/Wantify-Theme-2.1.0.zip
 ```
 
-To rebuild, run `shopify theme package --path .`, copy its reported ZIP to `dist/Wantify-Theme-2.0.0.zip`, then run the archive validator. The source repository contains guides, fixtures and tests. The install ZIP contains the Shopify theme directories and release notes at its root.
+To rebuild, run `shopify theme package --path .`, copy its reported ZIP to `dist/Wantify-Theme-2.1.0.zip`, then run the archive validator. The source repository contains guides, fixtures and tests. The install ZIP contains the Shopify theme directories and release notes at its root.
 
 ## Licence and artwork
 
