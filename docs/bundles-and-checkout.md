@@ -26,9 +26,11 @@ For Shopify automatic discounts, configure the rule under **Discounts**, includi
 
 ## Existing carts and price changes
 
-**Each press of Buy now starts a separate Shopify Storefront API cart for this selection.** The theme passes only selected variant IDs, quantities and the active market country to the tokenless `cartCreate` mutation. It leaves the Online Store Ajax cart intact. A shopper returning to the ordinary storefront can continue using their previous cart. Abandoned attempts may leave unused Shopify carts and cannot place an order.
+**Buy now starts a separate Shopify Storefront API cart for the current selection.** The theme passes only selected variant IDs, quantities and the active market country to the tokenless `cartCreate` mutation. It leaves the Online Store Ajax cart intact. A shopper returning to the ordinary storefront can continue using their previous cart. Abandoned attempts may leave unused Shopify carts and cannot place an order.
 
 The theme disables repeat submission while the request is running. Missing or extra lines, changed quantities, stock warnings, GraphQL errors or a currency mismatch stop the redirect and show a message. If only the subtotal changes, the theme presents the new amount for confirmation. Changing a selection discards that quote. A successful response navigates to Shopify's returned HTTPS checkout URL. Buyer addresses, payment details, shipping, tax and final authorisation belong to Shopify. Browser storage contains no checkout credentials.
+
+**Add to cart** sends the selected pack or units plus any opted-in accessory to the localised Shopify Ajax Cart API. It opens the existing cart after Shopify accepts the request. A rejected or interrupted request shows an error and a cart link so the buyer can inspect what Shopify recorded before trying again. The **Buy now and Add to cart** setting displays both actions.
 
 The standard Dawn cart, drawer and accelerated buttons remain available in the ordinary store templates. The dedicated landing layout has one purchase system. The visual editor suppresses checkout navigation so editing can continue. [Shopify Storefront API authentication](https://shopify.dev/docs/api/storefront) · [cartCreate](https://shopify.dev/docs/api/storefront/2026-10/mutations/cartCreate)
 

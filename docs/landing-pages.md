@@ -2,6 +2,8 @@
 
 ## Create and assign the template
 
+The default product template already uses the 2.0 purchase hero. The `wantify` template provides a starting point for independent campaigns. The `dawn` template retains the original product layout.
+
 1. Open the Wantify theme editor. Select **Products → wantify** and choose a real preview product in the editor.
 2. Select **Create template**. Enter a distinct name such as `reading-lamp`. In **Based on**, choose `wantify`. The source template carries the dedicated layout with it.
 3. Save the template. In **Products**, open the intended product and choose the new **Theme template**. Save the product.

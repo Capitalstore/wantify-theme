@@ -22,6 +22,7 @@ async def run():
         page = await browser.new_page(viewport={'width': 1366, 'height': 920}, reduced_motion='reduce')
         errors, requests = [], []
         page.on('pageerror', lambda error: errors.append(str(error)))
+        cart_adds = []
         mode = 'ok'
         resolving_fails = False
 
@@ -31,6 +32,16 @@ async def run():
             if url.hostname == 'checkout.example.invalid':
                 return await route.fulfill(body='<h1>Fixture destination</h1>', content_type='text/html')
             assert url.hostname == 'wantify.test', url.hostname
+            if url.path.startswith('/fixture/'):
+                return await route.fulfill(path=ROOT/'tests/media'/url.path.split('/')[-1])
+            if url.path == '/en-gb/cart/add.js':
+                items = route.request.post_data_json['items']
+                cart_adds.append(items)
+                if mode == 'cart_error':
+                    return await route.fulfill(status=422, json={'status':422,'description':'Stock changed.'})
+                return await route.fulfill(json={'items':items})
+            if url.path == '/en-gb/cart':
+                return await route.fulfill(body='<h1>Shopping cart</h1>', content_type='text/html')
             if url.path.startswith('/assets/'):
                 return await route.fulfill(path=ROOT / url.path.lstrip('/'))
             if url.path == '/api/2026-10/graphql.json':
@@ -67,20 +78,29 @@ async def run():
         total = page.locator('[data-total]')
         await expect(buy).to_be_enabled()
         await expect(total).to_have_text('£29.95 GBP')
-        await expect(page.locator('.wf-mast a, [href="/"], [href*="/cart"], [href*="/collections"]')).to_have_count(0)
+        await expect(page.locator('[href="/"], .wf-mast [href*="/cart"], .wf-mast [href*="/collections"]')).to_have_count(0)
         await expect(page.locator('h1')).to_have_count(1)
+        await expect(page.locator('.wf-benefit')).to_have_count(3)
+        await expect(page.locator('.wf-rating')).to_have_count(0)
         await expect(page.locator('script[type="application/ld+json"]')).to_have_count(1)
         await expect(page.locator('[data-upsell]')).not_to_be_checked()
-        await expect(page.locator('.fixture-copy')).to_have_text('The Everyday Lamp')
+        await expect(page.locator('.fixture-copy')).to_have_text('The Dome Lamp')
         await expect(page.locator('.fixture-html')).to_have_text('A static editorial fragment.')
         await expect(page.locator('.fixture-copy')).to_have_css('color', 'rgb(45, 69, 52)')
         await page.locator('.wf-custom [data-wantify-action="choose"]').click()
         await expect(page.locator('#wantify-choices')).to_be_focused()
         await page.locator('[data-zoom]').first.click()
-        await expect(page.locator('dialog')).to_be_visible()
+        await expect(page.locator('.wf-gallery dialog')).to_be_visible()
+        await page.locator('[data-magnify]').click()
+        await expect(page.locator('[data-magnify]')).to_have_attribute('aria-pressed','true')
+        assert await page.locator('[data-enlarged]').evaluate('el => el.scrollWidth > el.clientWidth')
         await page.keyboard.press('Escape')
-        await expect(page.locator('dialog')).not_to_be_visible()
-        await page.locator('input[type=number]').fill('2')
+        await expect(page.locator('.wf-gallery dialog')).not_to_be_visible()
+        await page.locator('[data-open-guide]').click()
+        await expect(page.locator('.wf-guide')).to_be_visible()
+        await page.keyboard.press('Escape')
+        await expect(page.locator('.wf-guide')).to_be_hidden()
+        await page.locator('[data-step="1"]').click()
         await expect(total).to_have_text('£59.90 GBP')
         await page.locator('[data-offer][value=trio]').check()
         await expect(total).to_have_text('£89.85 GBP')
@@ -97,11 +117,12 @@ async def run():
         await expect(total).to_have_text('£29.95 GBP')
         await page.locator('[data-option][value="2"]').check()
         await expect(total).to_have_text('£34.95 GBP')
+        await expect(page.locator('[data-frame]')).to_have_text('4')
         await expect(page.locator('[data-offer][value=trio]')).to_be_disabled()
         await page.locator('input[type=number]').fill('3')
         await expect(buy).to_be_disabled()
         await page.locator('[data-option][value="3"]').check()
-        await expect(buy).to_have_text('Selection unavailable→')
+        await expect(page.locator('[data-button-text]')).to_have_text('Selection unavailable')
         await expect(buy).to_be_disabled()
         resolving_fails = True
         await page.locator('[data-option][value="1"]').check()
@@ -146,14 +167,32 @@ async def run():
         assert await page.locator('wantify-purchase').evaluate('el => el.setQuantity(5)') is False
         await page.goto(ORIGIN + '/products/mug')
         await expect(page.locator('h1')).to_have_text('Morning mug')
-        await expect(page.locator('.wf-details .wf-kicker')).to_have_text('Studio pottery')
+        await expect(page.locator('.wf-product-intro .wf-kicker')).to_have_text('Studio pottery')
         await expect(page.locator('wantify-purchase')).to_have_class(re.compile('wf-colour-scheme-2'))
         await expect(page.locator('[data-upsell], [data-offer]')).to_have_count(0)
         await page.goto(ORIGIN + '/products/lamp')
         await page.locator('wantify-purchase').evaluate("(el, html) => { el.outerHTML=html }", (args.fixtures / 'dropdown.html').read_text())
         await page.locator('select[data-option]').select_option('2')
         await expect(total).to_have_text('£34.95 GBP')
-        for width in [320, 390, 768, 1024, 1440]:
+        await page.goto(ORIGIN + '/products/lamp')
+        await page.locator('[data-offer][value=pair]').check()
+        await page.locator('[data-upsell]').check()
+        mode = 'cart_error'
+        await page.locator('[data-cart-add]').click()
+        await expect(page.locator('[data-status]')).to_contain_text('Stock changed')
+        await expect(page.locator('[data-cart-add]')).to_be_enabled()
+        mode = 'ok'
+        await page.locator('[data-cart-add]').click()
+        await page.wait_for_url(ORIGIN + '/en-gb/cart')
+        assert cart_adds == [[{'id':'201','quantity':1},{'id':'301','quantity':1}]] * 2
+        await page.goto(ORIGIN + '/products/lamp')
+        await page.locator('wantify-purchase').evaluate("(el, html) => { el.outerHTML=html }", (args.fixtures / 'cart-size.html').read_text())
+        await expect(page.locator('fieldset.wf-option legend').filter(has_text='Size')).to_have_count(1)
+        await expect(page.locator('[data-button-text]')).to_have_text('Add to cart')
+        await buy.click()
+        await page.wait_for_url(ORIGIN + '/en-gb/cart')
+        assert cart_adds[-1] == [{'id':'101','quantity':1}]
+        for width in [320, 390, 430, 768, 1024, 1440, 1920]:
             await page.set_viewport_size({'width': width, 'height': 860})
             for name, address in [('home', '/'), ('product', '/preview/lamp')]:
                 await page.goto(ORIGIN + address)
@@ -165,7 +204,9 @@ async def run():
                     args.screens.mkdir(exist_ok=True, parents=True)
                     await page.screenshot(path=args.screens / f'{name}-{width}.jpg', type='jpeg', quality=84, full_page=True)
             if width == 390:
-                await page.locator('[data-thumb="12"]').click()
+                await expect(page.locator('[data-sticky]')).to_be_visible()
+                await page.locator('[data-gallery-step="1"]').click()
+                await expect(page.locator('[data-frame]')).to_have_text('2')
                 await expect(page.locator('[data-thumb="12"]')).to_have_attribute('aria-current','true')
                 await page.locator('.wf-track').evaluate('track => track.scrollTo(0, 0)')
                 await expect(page.locator('[data-thumb="11"]')).to_have_attribute('aria-current','true')
@@ -173,8 +214,27 @@ async def run():
                 await page.evaluate('window.scrollTo(0, document.body.scrollHeight)')
                 await expect(page.locator('[data-sticky]')).to_be_visible()
                 await expect(page.locator('[data-sticky-total]')).to_have_text('£89.85 GBP')
+        await page.set_viewport_size({'width':390,'height':844})
+        await page.goto(ORIGIN+'/preview/lamp')
+        session = await page.context.new_cdp_session(page)
+        await session.send('Emulation.setTouchEmulationEnabled',{'enabled':True})
+        bounds = await page.locator('.wf-track').bounding_box()
+        y = round(bounds['y']+bounds['height']/2)
+        for event, points in [('touchStart',[{'x':330,'y':y}]),
+                              *[('touchMove',[{'x':x,'y':y}]) for x in range(300,75,-25)],
+                              ('touchEnd',[])]:
+            await session.send('Input.dispatchTouchEvent',{'type':event,'touchPoints':points})
+            await asyncio.sleep(.025)
+        await expect(page.locator('[data-frame]')).to_have_text('2')
+        await page.locator('wantify-purchase').evaluate("(el, html) => { el.outerHTML=html }", (args.fixtures / 'with-video.html').read_text())
+        await page.locator('wantify-gallery').evaluate("el => el.show('15')")
+        video=page.locator('video')
+        await video.evaluate('v => {v.muted=true;return v.play()}')
+        assert await video.evaluate('v => v.videoWidth > 0 && v.controls')
+        await page.locator('wantify-gallery').evaluate("el => el.show('11')")
+        await expect(video).to_have_js_property('paused',True)
         assert not errors, errors
-        print('PASS: purchase controls, exact checkout lines, failures, confirmation, editor replacement, scoped custom content, gallery and 10 viewport/page checks')
+        print('PASS: purchase controls, exact checkout lines, failures, confirmation, editor replacement, scoped custom content, gallery swipe, 2× zoom, video, size guide, cart actions, retry and 14 viewport/page checks')
         await browser.close()
 
 

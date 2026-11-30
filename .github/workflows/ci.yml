@@ -42,4 +42,4 @@ jobs:
         with:
           node-version: 24
       - run: node --test tests/order.test.mjs
-      - run: python tests/validate.py dist/Wantify-Theme-1.0.0.zip
+      - run: python tests/validate.py dist/Wantify-Theme-2.0.0.zip
