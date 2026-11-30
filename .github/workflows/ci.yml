@@ -28,11 +28,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Theme Check
-        uses: shopify/theme-check-action@v2
+      - uses: actions/setup-node@v4
         with:
-          token: ${{ github.token }}
-          version: '4.9.5'
+          node-version: 24
+      - name: Theme Check
+        env:
+          SHOPIFY_CLI_NO_ANALYTICS: '1'
+        run: npm exec --yes --package=@shopify/cli@5.1.0 -- shopify theme check --path .
   offline:
     name: Offline purchase and package checks
     runs-on: ubuntu-latest
@@ -41,5 +43,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test tests/order.test.mjs
-      - run: python tests/validate.py dist/Wantify-Theme-2.1.0.zip
+      - run: node --test tests/order.test.mjs tests/bundle.test.mjs
+      - run: python tests/validate.py dist/wantify-theme-3.0.0.zip

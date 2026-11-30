@@ -43,8 +43,10 @@
     {{ 'wantify.css' | asset_url | stylesheet_tag }}
     {{ 'wantify-header.css' | asset_url | stylesheet_tag }}
     <script src="{{ 'wantify-header.js' | asset_url }}" defer="defer"></script>
+
     {% if request.page_type == 'product' %}
-      <script src="{{ 'wantify-purchase.js' | asset_url }}" type="module"></script>
+      {{ 'wantify-landing.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'wantify-landing.js' | asset_url }}" type="module"></script>
     {% endif %}
   </head>
   <body class="wf-site wf-page-{{ request.page_type }}">

@@ -5,7 +5,19 @@
     "brand": {
       "type": "wantify-brand",
       "settings": {
-        "header_preset": "landing"
+        "header_preset": "landing",
+        "hamburger": "both",
+        "navigation": "off",
+        "support_style": "off",
+        "cart": true,
+        "search": true,
+        "notice": "Customer care",
+        "notice_link": "#wantify-service",
+        "policy_notice": true,
+        "notice_bg": "#111111",
+        "height_mobile": 44,
+        "height_desktop": 64,
+        "color_scheme": "scheme-landing"
       }
     }
   },

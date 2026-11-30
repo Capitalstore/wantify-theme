@@ -1,6 +1,6 @@
 # Paste a landing page and keep the native checkout
 
-Keep one **Wantify product hero** on the product's own template. The hero owns variant selection, quantity, offers, upsells and checkout. Add **Wantify custom landing**, set its width, colour scheme and vertical spacing, then add a **Custom Liquid** or **Custom HTML** block. Duplicate the block to split a longer page. Each block has a separate **Scoped CSS rules** field.
+Keep one **Wantify landing hero** on the product's own template. The hero owns variant selection, quantity, offers, upsells and checkout. Add **Wantify custom landing**, set its width, colour scheme and vertical spacing, then add a **Custom Liquid** or **Custom HTML** block. Duplicate the block to split a longer page. Each block has a separate **Scoped CSS rules** field.
 
 ## A first Liquid block
 
@@ -52,11 +52,11 @@ Use an `h2` within a story. The product hero supplies the page's `h1`. Fill imag
 
 ## JavaScript integration for theme developers
 
-Most generated pages need only the two action attributes above. For a richer interface, use a theme asset that runs after the product component is registered. The public surface is one `wantify-purchase` element per funnel.
+Most generated pages need only the two action attributes above. For a richer interface, use a theme asset that runs after the product component is registered. The public surface is one `wf-landing` element per 3.0 funnel. The classic template uses `wantify-purchase`.
 
 ```js
-await customElements.whenDefined('wantify-purchase');
-const purchase = document.querySelector('wantify-purchase');
+const purchase = document.querySelector('wf-landing, wantify-purchase');
+if (purchase) await customElements.whenDefined(purchase.localName);
 if (purchase) {
   const state = purchase.state;
   // state contains offer, variantId, quantity, upsell, valid, subtotal and lines.
@@ -70,13 +70,13 @@ if (purchase) {
 | Call | Behaviour |
 | --- | --- |
 | `await purchase.setVariant(id)` | Resolves a main-product variant through the current Shopify section. Accepts a catalogue variant ID and returns success or failure. |
-| `purchase.selectOffer(id)` | Selects an available offer. Pass the current template's offer radio value, or `single` to reset to the primary product's minimum quantity. |
-| `purchase.setQuantity(n)` | Switches to the standard offer and sets a whole-number quantity when the merchant enables this control. Read `state.valid` for stock and quantity-rule validity. |
+| `purchase.selectOffer(id)` | Selects an available offer. Pass the current template's offer radio value, or the ID of the one-unit offer to return to a single item. |
+| `purchase.setQuantity(n)` | Sets a whole-number quantity when the manual quantity input is available. Read `state.valid` for stock and quantity-rule validity. |
 | `purchase.setUpsell(true / false)` | Explicitly adds or removes the configured extra. Use this only in response to an informed shopper choice. |
-| `purchase.buy()` | Validates the selection and opens the selected-items checkout. |
+| `purchase.buy()` | Validates the selection and performs the template’s configured primary purchase action. |
 | `wantify:change` | Bubbling DOM event after state updates. Carries the selected lines, validity, currency and current displayed subtotal. |
 
-Liquid price units use hundredths of a major currency unit in the supplied interface. For example, `2995` in GBP represents £29.95. The `state` getter describes the catalogue selection. During a server price-change confirmation the event's `subtotal` carries Shopify's updated quote. A selection change discards that quote. Use the native pack variant dropdown when the pack has multiple variants. Resolve current offer IDs from the DOM of the assigned template. Pasting merchant or sample IDs into reusable code would tie it to one campaign.
+Liquid price units use hundredths of a major currency unit in the supplied interface. For example, `2995` in GBP represents £29.95. The `state` getter describes the catalogue selection. For a verified 3.0 offer, `subtotal` contains the confirmed merchandise amount. If a fresh checkout quote changes, the hero stops the purchase and reports it. The classic template handles a changed subtotal with explicit shopper confirmation and has a variant dropdown for catalogue packs. Resolve current offer IDs from the DOM of the assigned template. Pasting merchant or sample IDs into reusable code would tie it to one campaign.
 
 ## Shopify editor limits
 

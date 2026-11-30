@@ -92,7 +92,9 @@
       --head-logo-mobile:{% if mobile_width > 0 %}{{ mobile_width }}{% else %}{{ settings.logo_width }}{% endif %}px;
       {% if desktop_width > 0 %}--head-text-desktop:{{ desktop_width | times: 0.28 }}px;{% endif %}
       {% if mobile_width > 0 %}--head-text-mobile:{{ mobile_width | times: 0.28 }}px;{% endif %}">
-    {% if options.show_notice and options.notice != blank and preset != 'logo' %}
+    {% if options.show_notice and options.policy_notice and preset != 'logo' and shop.shipping_policy.body != blank and shop.refund_policy.body != blank %}
+      <div class="wf-head__notice w3-policy"><a href="{{ shop.shipping_policy.url }}">{{ 'icon-truck.svg' | inline_asset_content }} {{ 'wantify.landing.delivery' | t }}</a><span aria-hidden="true">·</span><a href="{{ shop.refund_policy.url }}">{{ 'icon-return.svg' | inline_asset_content }} {{ 'wantify.landing.returns' | t }}</a></div>
+    {% elsif options.show_notice and options.notice != blank and preset != 'logo' %}
       <div class="wf-head__notice">{% if options.notice_link != blank %}<a href="{{ options.notice_link | escape }}">{{ options.notice | escape }}</a>{% else %}{{ options.notice | escape }}{% endif %}</div>
     {% endif %}
     <div class="wf-wrap wf-mast">
@@ -515,6 +517,12 @@
     {
       "type": "header",
       "content": "Announcement"
+    },
+    {
+      "type": "checkbox",
+      "id": "policy_notice",
+      "label": "Use published delivery and returns links",
+      "default": false
     },
     {
       "type": "checkbox",

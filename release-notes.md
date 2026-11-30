@@ -1,4 +1,10 @@
-# Wantify Theme 2.1.0
+# Wantify Theme 3.0.0
+
+The default product template opens with full-width media on phones and a two-column gallery and purchase panel on wider displays. Merchants can rearrange hero blocks, assign benefits through metafields, offer independent variants per bundle item and configure a mobile purchase bar. Product pricing follows the active market. Shopify verifies checkout lines and merchandise totals before the shopper continues.
+
+New cinematic media, bento tiles, photo reviews, a filterable comparison table and video navigation extend the landing page sections. The homepage retains the 2.1 layout. The previous Wantify product layout remains available as the classic template.
+
+## Wantify Theme 2.1.0
 
 The homepage and product landing pages each have their own header in the theme editor. Choose Classic, Premium, Minimal landing or Logo only. Configure alignment and sizing separately for desktop and mobile, upload a logo, and adjust header spacing, colours, navigation, actions, announcements and scroll behaviour. Product landing pages open with a centred logo and a customer care link. The homepage uses the Classic preset.
 

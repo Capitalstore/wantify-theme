@@ -1,6 +1,8 @@
 {% if section.blocks.size > 0 or request.design_mode %}<div class="wf-band wf-colour-{{ section.settings.color_scheme }}" style="--wf-space:{{ section.settings.space }}px"><div class="wf-wrap">{% if section.settings.label != blank %}<p class="wf-kicker">{{ section.settings.label | escape }}</p>{% endif %}
 {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
-<div class="wf-films">{% for block in section.blocks %}
+{% assign clips = section.blocks | map: 'settings' | map: 'clip' | compact %}
+{% if section.settings.carousel and clips.size > 1 %}<div class="w3-film-controls"><button type="button" data-film-step="-1" aria-label="{{ 'wantify.interface.previous' | t }}">←</button><button type="button" data-film-step="1" aria-label="{{ 'wantify.interface.next' | t }}">→</button></div>{% endif %}
+<div class="wf-films{% if section.settings.carousel %} w3-film-track{% endif %}" tabindex="0" aria-label="{{ section.settings.heading | escape }}">{% for block in section.blocks %}
   {% if block.settings.clip %}<figure {{ block.shopify_attributes }}>
     {{ block.settings.clip | video_tag: controls: true, playsinline: true, preload: 'none', image_size: '900x' }}
     {% if block.settings.caption != blank %}<figcaption>{{ block.settings.caption | escape }}</figcaption>{% endif %}
@@ -13,6 +15,7 @@
   "class": "wf-module",
   "name": "Wantify films",
   "settings": [
+    {"type":"checkbox","id":"carousel","label":"Scrollable carousel","default":true},
     {
       "type": "text",
       "id": "label",

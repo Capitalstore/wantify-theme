@@ -14,7 +14,7 @@ In the editor, choose **Home page → Wantify header** for the homepage. For a W
 | --- | --- |
 | Classic | Left logo and inline navigation. An empty menu uses the configurable catalogue link and customer care. |
 | Premium | Centred logo, desktop navigation and a mobile hamburger menu. |
-| Minimal landing | Centred logo with customer support. This is the product default. |
+| Minimal landing | Centred logo with customer support. The 3.0 landing group uses this preset with a hamburger, search and cart. |
 | Logo only | Centred brand mark. This preset suppresses navigation, action icons and the announcement. |
 
 Use **Header preset** to change the arrangement. **Use preset** follows that choice. Explicit alignment and visibility settings are retained when you switch. A homepage logo links home. A product landing logo is unlinked.
@@ -55,16 +55,16 @@ Use Shopify category swatches for colour options. The product hero can use butto
 
 Choose the desktop and mobile gallery ratios separately. **Show whole image** preserves the entire frame. The image viewer supports 2× magnification and panning. Associate variant images in the Shopify catalogue. Define an option named Size on sized products and the regular option picker displays it. Supply a page under **Size guide page**, or fill the product’s rich-text metafield `wantify.size_guide` for a product-specific guide.
 
-In the product hero, set **Purchase buttons** to Buy now, Add to cart, or both. The direct action is the default. Select the mobile bar behaviour and colours separately. Add delivery and returns copy that matches the policies for the applicable market.
+In the 3.0 landing hero, choose the primary purchase action and optionally enable a secondary Add to cart button. The direct action is the default. Select the mobile bar behaviour and colours separately. Add delivery and returns copy that matches the policies for the applicable market.
 
 Genuine rating summaries read the standard product metafields `reviews.rating` and `reviews.rating_count`. Both a rating and a positive count are required. Customer stories use quotations you supply. The feature grid and product hero accept app blocks when an installed app provides one. Place a reviews widget once and check whether it emits its own product structured data.
 
-## UK and US markets
+## UK, US and EU markets
 
-Configure market countries, domains/language folders and pricing in **Settings → Markets**. Enable the intended GBP and USD payment and settlement arrangements in Shopify. Publish the storefront languages you use. Theme locale files include British-English default copy and US English. Merchant-written headings and rich text can be translated with Shopify's translation tools where the setting type supports them.
+Configure market countries, domains/language folders and pricing in **Settings → Markets**. Enable the intended GBP, USD and EUR payment and settlement arrangements in Shopify. Publish the storefront languages you use. Theme locale files include British-English default copy and US English. Merchant-written headings and rich text can be translated with Shopify's translation tools where the setting type supports them.
 
 The initial price comes from Liquid in the current market. Selections use that same currency, and the checkout request includes the active country. Enabled payment icons come from Shopify. Individual payment methods can also depend on buyer, market and device at checkout.
 
 ## Daily edits
 
-Choose the correct product template and preview product before editing. Use the mobile preview to check the selected offer, error messages and sticky purchase bar. The purchase button in the visual editor stays inside the editor. Use the standalone storefront preview to exercise checkout. [Landing-page guide](landing-pages.md) · [Checkout guide](bundles-and-checkout.md)
+Choose the correct product template and preview product before editing. Use the mobile preview to check the selected offer, error messages and sticky purchase bar. The purchase button in the visual editor stays inside the editor. Use the standalone storefront preview to exercise checkout. [Landing-page guide](landing-pages.md) · [3.0 checkout guide](wantify-3.md#configure-offers)

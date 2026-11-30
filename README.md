@@ -1,10 +1,8 @@
-# Wantify Theme 2.1
+# Wantify Theme 3.0
 
-An Online Store 2.0 theme for a multi-product shop. The default product page pairs a photographic gallery with a configurable purchase panel. On phones the shopper sees the title and price first, can swipe or enlarge the image, and can buy the current selection from the sticky bar. The homepage uses a full-width campaign photograph and an editorial collection grid. Collection, search, cart, blog, contact and password templates come from Dawn 16.2.0.
+A Shopify Online Store 2.0 theme built on Dawn 16.2.0. On phones the product gallery leads into the title, price, editable benefits, options, quantity offers and purchase button. Tablet and desktop layouts place the gallery beside the purchase panel. The homepage retains the approved 2.1 editorial design.
 
-**[Download the installable theme ZIP](dist/Wantify-Theme-2.1.0.zip)** · [Merchant guide](docs/merchant-guide.md) · [Testing and release status](docs/testing.md)
-
-The homepage and product landing pages have separate header settings. Product pages default to a centred logo with a customer care link. [Header configuration and presets](docs/merchant-guide.md#configure-the-header)
+**[Download the Shopify installation ZIP](dist/wantify-theme-3.0.0.zip)** · [Download the screenshots](dist/wantify-3.0.0-previews.zip) · [Theme settings and bundle setup](docs/wantify-3.md) · [Tests and visual review](docs/qa-3.md)
 
 ## Install in an unpublished theme
 
@@ -18,33 +16,30 @@ The homepage and product landing pages have separate header settings. Product pa
 
 | Task | Guide |
 | --- | --- |
+| Configure the 3.0 product page, real discounts and sticky bar | [Wantify 3.0 settings](docs/wantify-3.md) |
 | Set up home, support, tracking, markets, media and branding | [Merchant guide](docs/merchant-guide.md) |
 | Build two product pages that can change independently | [Landing-page creation](docs/landing-pages.md) |
 | Paste generated Liquid or HTML and reuse the native purchase controls | [Custom landing integration](docs/custom-landing.md) |
 | Generate copy and code for another product | [Reusable ChatGPT prompt](docs/landing-page-prompt.md) |
-| Configure genuine pack prices, savings and extras | [Bundle and discount configuration](docs/bundles-and-checkout.md) |
-| Inspect measured results and remaining store checks | [Testing report and limitations](docs/testing.md) |
+| Use separately priced pack SKUs with the classic template | [Bundle and discount configuration](docs/bundles-and-checkout.md) |
+| Inspect measured results and remaining store checks | [3.0 verification and limitations](docs/qa-3.md) |
 
 ## Preview
 
-These are Chromium captures of theme sections rendered with an offline catalogue fixture. Product names, variants and prices in the previews are sample data. The installable template reads the merchant's catalogue.
-
-[Compare the 2.1 headers](docs/previews/headers-2.1.jpg) · [View the 2.0 design review and Dawn comparisons](docs/visual-review.md) · [Download all screenshots](dist/Wantify-2.0-visual-previews.zip)
+The screenshots use the shipped Liquid, CSS and JavaScript with a local sample catalogue. Open the visual review for the mobile, tablet, desktop and Dawn comparisons. [3.0 screenshots and measurements](docs/qa-3.md)
 
 ## Source and verification
 
-The repository is the theme root. The alternate layout is `layout/wantify.liquid`. The homepage, default product and `product.wantify` templates select it explicitly. Choose **Products → dawn** to use the preserved Dawn product layout. The product section and its snippets produce the gallery, option controls and offer data. Two browser modules resolve selected variants, update displayed totals and open an isolated Shopify checkout or the ordinary cart according to the merchant’s settings. The renderer and test dependencies live under `tests/`.
-
-Run these checks from the repository root using Node 24+, Python 3 and Shopify CLI.
+The repository is the theme root. The default and `wantify` product templates use the new landing hero. Select `classic` for the preceding Wantify purchase layout or `dawn` for the original Dawn product layout. The homepage and landing header have independent settings.
 
 ```sh
 shopify theme check --path .
-node --test tests/order.test.mjs
-python tests/validate.py dist/Wantify-Theme-2.1.0.zip
+node --test tests/order.test.mjs tests/bundle.test.mjs
+python tests/validate.py dist/wantify-theme-3.0.0.zip
 ```
 
-To rebuild, run `shopify theme package --path .`, copy its reported ZIP to `dist/Wantify-Theme-2.1.0.zip`, then run the archive validator. The source repository contains guides, fixtures and tests. The install ZIP contains the Shopify theme directories and release notes at its root.
+Package with `shopify theme package --path .` and copy the reported file to `dist/wantify-theme-3.0.0.zip`. Run the archive validator after packaging. [Browser test and screenshot commands](docs/qa-3.md#reproduce)
 
 ## Licence and artwork
 
-Shopify's original Dawn licence governs its source. The ZIP includes a copy under `assets/wantify-dawn-license.txt`. The included campaign imagery is AI-generated. Use the image pickers to supply your own photography. The default display face is Instrument Serif. Its SIL Open Font License ships in `assets/wantify-editorial-license.txt`. The preview catalogue lives under `tests/media`. The [1.0 tag](https://github.com/Capitalstore/wantify-theme/tree/wantify-v1.0.0) preserves the previous release. [Original licence](LICENSE.md)
+Shopify's original Dawn licence governs its source. The ZIP includes a copy under `assets/wantify-dawn-license.txt`. The included campaign imagery is AI-generated. Use the image pickers to supply your own photography. The homepage uses Instrument Serif. The product hero defaults to Inter. Its SIL Open Font License ships in `assets/wantify-editorial-license.txt`. The preview catalogue lives under `tests/media`. The [2.1 release](https://github.com/Capitalstore/wantify-theme/tree/69a91e8d4c4a97232a8ec654d9ae278bd5532f7a) preserves the approved homepage and previous purchase implementation. The [1.0 tag](https://github.com/Capitalstore/wantify-theme/tree/wantify-v1.0.0) preserves the previous release. [Original licence](LICENSE.md)

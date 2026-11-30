@@ -93,3 +93,7 @@
   .wf-head--many-tools .wf-head__tools { justify-content: center; }
   .wf-head--many-tools .wf-head__brand { margin-block: 6px; }
 }
+
+.w3-policy {display:flex;align-items:center;justify-content:center;gap:12px;}
+.wf-head .w3-policy a {display:inline-flex;align-items:center;gap:5px;font-size:inherit;}
+.w3-policy svg {width:15px;height:15px;fill:currentColor;}

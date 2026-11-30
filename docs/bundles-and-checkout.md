@@ -1,4 +1,6 @@
-# Offers, pricing and checkout
+# Classic template offers, pricing and checkout
+
+This guide describes **Products → classic**, the preserved 2.1 implementation. For Buy 1/2/3 using the 3.0 hero, per-item variants and Shopify-confirmed pricing, use the [3.0 merchant guide](wantify-3.md#configure-offers).
 
 ## Choose how Shopify will charge
 
