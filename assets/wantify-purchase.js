@@ -229,8 +229,14 @@ class WantifyPurchase extends HTMLElement {
       card.querySelector('[data-card-price]').textContent = input.disabled ? this.copy.unavailable : this.money(cost);
       const del = card.querySelector('[data-card-compare]');
       if (del) { del.hidden = !this.find('[data-compare]') || compare <= cost || input.disabled; del.textContent = this.money(compare); }
-      card.querySelector('[data-card-saving]').textContent = this.dataset.savings === 'true' && compare > cost && !input.disabled ?
-        this.copy.save + ' ' + this.money(compare - cost) : '';
+      const saving = card.querySelector('[data-card-saving]');
+      saving.textContent = '';
+      if (this.dataset.savings === 'true' && compare > cost && !input.disabled) {
+        const money = this.money(compare - cost);
+        const percent = Math.round((compare - cost) / compare * 100) + '%';
+        const formats = { amount: money, percentage: percent, both: money + ' (' + percent + ')' };
+        saving.textContent = this.copy.save + ' ' + (formats[this.dataset.offerSavings] || money);
+      }
     }
     const toggle = this.find('[data-upsell]');
     if (toggle) {

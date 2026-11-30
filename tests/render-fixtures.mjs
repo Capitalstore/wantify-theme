@@ -169,7 +169,7 @@ page('second-product',{...ctx,product:{...extra,description:'Glazed stoneware.',
 fs.writeFileSync(path.join(out,'dropdown.html'),section('wantify-purchase',{...heroConfig, settings:{...heroConfig.settings,picker:'select'}},ctx,'hero'));
 const sized = productAt(one);
 sized.options_with_values = [...sized.options_with_values, {position:2,name:'Size',selected_value:'Regular',values:[{id:'4',selected:true,toString(){return 'Regular';}}]}];
-fs.writeFileSync(path.join(out,'cart-size.html'),section('wantify-purchase',{...heroConfig,settings:{...heroConfig.settings,actions:'cart'}},{...ctx,product:sized},'hero'));
+fs.writeFileSync(path.join(out,'cart-size.html'),section('wantify-purchase',{...heroConfig,settings:{...heroConfig.settings,actions:'cart',offer_savings:'both'}},{...ctx,product:sized},'hero'));
 const filmed = productAt(one);
 filmed.media = [...base.media,{id:15,media_type:'video',preview_image:photo,sources:[{url:'/fixture/demo.webm'}]}];
 fs.writeFileSync(path.join(out,'with-video.html'),section('wantify-purchase',heroConfig,{...ctx,product:filmed},'hero'));

@@ -18,7 +18,7 @@ For Shopify automatic discounts, configure the rule under **Discounts**, includi
 ## Configure cards and extras
 
 1. Select the correct product template. Enable **Offer cards**, retain the standard single option and add one block per extra offer.
-2. Set each card title, pricing source, quantity or pack product. Optionally add a catalogue image, badge, background and border. Price fields are edited in the Shopify catalogue.
+2. Set each card title, pricing source, quantity or pack product. Optionally add a catalogue image, badge, background and border. Choose **Savings on offer cards** to show the amount, percentage or both. Price fields are edited in the Shopify catalogue.
 3. For a pack with several variants, the buyer first selects the pack card, then chooses the pack variant. Primary-product colour controls are hidden while the pack is selected.
 4. Enable and select the extra on the hero. It starts unchecked. The shopper can choose an accessory variant and add or remove it before checkout.
 5. Change between single, pack and quantity cards. The single card resets the primary quantity to its minimum. The main price covers the offer. The subtotal and sticky button reflect the entire selection including the extra. Unavailable variants and invalid quantities prevent purchase.

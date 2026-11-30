@@ -17,7 +17,7 @@ The release was packaged with Shopify CLI. Chromium rendered the theme’s Liqui
 The nine inherited warnings cover an orphaned quick-order snippet, two variable names, two unused assignments, one complex snippet, a reference to `continue` and two references to `scheme_classes`.
 
 **Installation ZIP SHA-256**
-`3e22395519fdca72a507364515184291aea44f02c80096ec61f826b91f838b6b`
+`7a5bbaae2c22e9e79e38b208e311e281cb0cdcc7825a06d2a012dd426363ee3d`
 
 ## Reproduce locally
 

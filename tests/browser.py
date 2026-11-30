@@ -189,6 +189,7 @@ async def run():
         await page.locator('wantify-purchase').evaluate("(el, html) => { el.outerHTML=html }", (args.fixtures / 'cart-size.html').read_text())
         await expect(page.locator('fieldset.wf-option legend').filter(has_text='Size')).to_have_count(1)
         await expect(page.locator('[data-button-text]')).to_have_text('Add to cart')
+        await expect(page.locator('.wf-offer').filter(has_text='Pair of lamps').locator('[data-card-saving]')).to_have_text('Save £9.95 (17%)')
         await buy.click()
         await page.wait_for_url(ORIGIN + '/en-gb/cart')
         assert cart_adds[-1] == [{'id':'101','quantity':1}]

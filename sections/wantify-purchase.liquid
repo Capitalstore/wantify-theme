@@ -10,7 +10,7 @@
     data-actions="{{ section.settings.actions }}" data-add-url="{{ routes.cart_add_url }}.js" data-cart-url="{{ routes.cart_url }}" data-view-cart="{{ 'wantify.interface.cart' | t | escape }}" data-cart-label="{{ 'wantify.interface.add_cart' | t | escape }}"
     data-section="{{ section.id }}" data-url="{{ product.url }}" data-currency="{{ cart.currency.iso_code | default: localization.country.currency.iso_code }}"
     data-country="{{ localization.country.iso_code }}" data-language="{{ request.locale.iso_code }}" data-selling-plan="{{ product.requires_selling_plan }}"
-    data-savings="{{ section.settings.savings }}" data-buy-label="{{ section.settings.buy_text | escape }}"
+    data-savings="{{ section.settings.savings }}" data-offer-savings="{{ section.settings.offer_savings }}" data-buy-label="{{ section.settings.buy_text | escape }}"
     style="--wf-sticky-bg:{{ section.settings.sticky_bg }};--wf-sticky-ink:{{ section.settings.sticky_ink }}">
     <script type="application/json" data-i18n>{
       {% assign keys = 'unavailable,save,opening,updating,selection,continue_at,resolving,load_failed,retry,editor,changed,timeout,open_failed,offline,stock,market,secure_url,adding,cart_error' | split: ',' %}
@@ -245,6 +245,26 @@
       "id": "savings",
       "label": "Show catalogue savings",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "offer_savings",
+      "label": "Savings on offer cards",
+      "options": [
+        {
+          "value": "amount",
+          "label": "Amount"
+        },
+        {
+          "value": "percentage",
+          "label": "Percentage"
+        },
+        {
+          "value": "both",
+          "label": "Amount and percentage"
+        }
+      ],
+      "default": "amount"
     },
     {
       "type": "select",
