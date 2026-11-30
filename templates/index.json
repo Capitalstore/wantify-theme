@@ -2,19 +2,30 @@
   "layout": "wantify",
   "sections": {
     "hero": {
-      "type": "wantify-home"
+      "type": "wantify-home",
+      "settings": {
+        "eyebrow": "The everyday edit",
+        "title": "Objects for",
+        "accent_line": "everyday living.",
+        "text": "Considered pieces for the way you live.",
+        "cta": "Explore the collection"
+      }
     },
     "edit": {
-      "type": "wantify-edit"
+      "type": "wantify-edit",
+      "settings": {
+        "title": "Selected objects"
+      }
     },
     "story": {
       "type": "wantify-story",
       "settings": {
-        "label": "Our approach",
-        "heading": "Small changes. Big difference.",
+        "label": "Our point of view",
+        "heading": "The art of the everyday.",
         "body": "<p>We look for the details that make everyday objects more useful, more comfortable and a pleasure to live with.</p>",
         "color_scheme": "scheme-2",
-        "campaign": true
+        "campaign": true,
+        "space": 64
       }
     },
     "collections": {
@@ -29,9 +40,9 @@
   },
   "order": [
     "hero",
-    "service",
     "edit",
     "story",
-    "collections"
+    "collections",
+    "service"
   ]
 }

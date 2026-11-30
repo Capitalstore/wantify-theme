@@ -538,6 +538,7 @@
       "accepted_payments": "Accepted payment methods",
       "product_gallery": "Product gallery",
       "enlarge": "Enlarge",
+      "magnify": "2× zoom",
       "close_zoom": "Close enlarged image",
       "close": "Close",
       "view_media": "View media",
@@ -549,13 +550,13 @@
       "update": "Update",
       "shop_all": "Shop all",
       "store": "Store",
-      "secure": "Secure Shopify checkout",
+      "secure": "Secure Checkout",
       "purchase_options": "Purchase options",
       "quantity": "Quantity",
       "subtotal": "Order subtotal",
       "js_required": "Enable JavaScript to select an offer and continue to Shopify checkout.",
-      "secure_short": "Secure checkout",
-      "payments_through": "Payments through Shopify",
+      "secure_short": "Secure Checkout",
+      "payments_through": "Encrypted payments",
       "delivery": "Delivery information",
       "shipping_policy": "View shipping policy",
       "returns": "Returns",
@@ -564,7 +565,16 @@
       "shop_collection": "Shop the collection",
       "from": "From",
       "transcript": "Read transcript",
-      "reviews": "reviews"
+      "reviews": "reviews",
+      "previous": "Previous image",
+      "next": "Next image",
+      "size_guide": "Size guide",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
+      "add_cart": "Add to cart",
+      "cart": "View cart",
+      "details": "Product details",
+      "help": "Customer care"
     },
     "purchase": {
       "unavailable": "Unavailable",
@@ -583,7 +593,9 @@
       "offline": "Checkout is unavailable. Please try again.",
       "stock": "Stock has changed. Choose another quantity or offer.",
       "market": "Market pricing has changed. Refresh this page before continuing.",
-      "secure_url": "Shopify could not provide a secure checkout link."
+      "secure_url": "A secure checkout link is unavailable. Please try again.",
+      "adding": "Adding to cart…",
+      "cart_error": "We could not confirm the addition. Check your cart before trying again."
     }
   }
 }

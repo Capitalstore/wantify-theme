@@ -9,8 +9,8 @@
   <div class="wf-offer-grid">
     <div class="wf-offer">
       <label><input type="radio" data-offer name="offer-{{ section.id }}" value="single" checked>
-        <strong>{{ section.settings.single_title | escape }}</strong><span data-card-price>{{ item.selected_or_first_available_variant.price | money }}</span><del data-card-compare hidden></del>
-        <small data-card-saving></small>
+        <span class="wf-offer-name"><strong>{{ section.settings.single_title | escape }}</strong></span><span class="wf-offer-value"><span data-card-price>{{ item.selected_or_first_available_variant.price | money }}</span><del data-card-compare hidden></del>
+        <small data-card-saving></small></span>
       </label>
     </div>
     {% for block in offers %}
@@ -21,10 +21,10 @@
       <div class="wf-offer" style="--wf-card-colour:{{ block.settings.fill }};--wf-card-border:{{ block.settings.border }}" {{ block.shopify_attributes }}>
         <label>
           <input type="radio" data-offer name="offer-{{ section.id }}" value="{{ block.id }}" data-kind="{{ block.settings.mode }}" data-quantity="{{ block.settings.quantity }}">
-          {% if block.settings.badge != blank %}<small class="wf-offer-badge">{{ block.settings.badge | escape }}</small>{% endif %}
-          {% assign card_image = block.settings.image %}
-          {% if card_image %}{{ card_image | image_url: width: 120 | image_tag: loading: 'lazy', width: 46, height: 46, alt: '' }}{% endif %}
-          <strong>{{ block.settings.title | escape }}</strong><span data-card-price></span><del data-card-compare hidden></del><small data-card-saving></small>
+          {% if block.settings.image %}{{ block.settings.image | image_url: width: 120 | image_tag: loading: 'lazy', width: 42, height: 42, alt: '' }}{% endif %}
+          <span class="wf-offer-name"><strong>{{ block.settings.title | escape }}</strong>
+            {% if block.settings.badge != blank %}<small class="wf-offer-badge">{{ block.settings.badge | escape }}</small>{% endif %}</span>
+          <span class="wf-offer-value"><span data-card-price></span><del data-card-compare hidden></del><small data-card-saving></small></span>
         </label>
         {% if block.settings.mode == 'pack' %}
           {% render 'wantify-extra-variants', item: pack, label: pack.title %}

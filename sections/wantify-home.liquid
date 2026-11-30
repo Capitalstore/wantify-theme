@@ -1,19 +1,20 @@
-<section class="wf-colour-{{ section.settings.color_scheme }} wf-home">
-  <div class="wf-wrap wf-home-grid">
-    <div class="wf-home-copy">
-      {% if section.settings.eyebrow != blank %}<p class="wf-kicker">{{ section.settings.eyebrow | escape }}</p>{% endif %}
-      <h1 class="wf-display">{{ section.settings.title | escape | newline_to_br }}</h1>
-      <p class="wf-lead">{{ section.settings.text | escape }}</p>
-      <a class="wf-btn" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.cta | escape }} <span class="wf-inline-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span></a>
-    </div>
-    <div class="wf-home-photo">
+<section class="wf-home wf-colour-{{ section.settings.color_scheme }} wf-home-{{ section.settings.tone }}">
+  <div class="wf-home-photo">
+    <picture>
+      {% if section.settings.mobile_image %}<source media="(max-width: 649px)" srcset="{{ section.settings.mobile_image | image_url: width: 840 }}">{% endif %}
       {% if section.settings.image %}
-        {{ section.settings.image | image_url: width: 1800 | image_tag: widths: '440, 680, 960, 1280, 1800', sizes: '(min-width: 800px) 57vw, 100vw', fetchpriority: 'high', loading: 'eager' }}
+        {{ section.settings.image | image_url: width: 2400 | image_tag: widths: '500, 800, 1100, 1600, 2000, 2400', sizes: '100vw', fetchpriority: 'high', loading: 'eager' }}
       {% else %}
-        <img src="{{ 'wantify-still-life.webp' | asset_url }}" srcset="{{ 'wantify-still-life-small.webp' | asset_url }} 770w, {{ 'wantify-still-life.webp' | asset_url }} 1536w" sizes="(min-width: 800px) 57vw, 100vw" width="1536" height="1024" fetchpriority="high" alt="A cream table lamp in the afternoon light">
+        <img src="{{ 'wantify-atelier.webp' | asset_url }}" srcset="{{ 'wantify-atelier-small.webp' | asset_url }} 820w, {{ 'wantify-atelier.webp' | asset_url }} 1536w" sizes="100vw" width="1536" height="1024" fetchpriority="high" alt="A lacquered reading lamp on a walnut console in afternoon light">
       {% endif %}
-    </div>
+    </picture>
   </div>
+  <div class="wf-wrap wf-home-grid"><div class="wf-home-copy">
+    {% if section.settings.eyebrow != blank %}<p class="wf-kicker">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    <h1 class="wf-display">{{ section.settings.title | escape | newline_to_br }}{% if section.settings.accent_line != blank %}<em>{{ section.settings.accent_line | escape }}</em>{% endif %}</h1>
+    {% if section.settings.text != blank %}<p class="wf-lead">{{ section.settings.text | escape }}</p>{% endif %}
+    {% if section.settings.cta != blank %}<a class="wf-btn" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.cta | escape }} <span aria-hidden="true">→</span></a>{% endif %}
+  </div></div>
 </section>
 
 {% schema %}
@@ -65,6 +66,32 @@
       "type": "image_picker",
       "id": "image",
       "label": "Campaign photograph"
+    },
+    {
+      "type": "text",
+      "id": "accent_line",
+      "label": "Second headline line"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile campaign photograph"
+    },
+    {
+      "type": "select",
+      "id": "tone",
+      "label": "Desktop headline colour",
+      "options": [
+        {
+          "value": "dark",
+          "label": "Ink"
+        },
+        {
+          "value": "light",
+          "label": "Ivory"
+        }
+      ],
+      "default": "dark"
     }
   ],
   "presets": [

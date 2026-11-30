@@ -9,9 +9,9 @@
   {% endcapture %}
   {% if request.page_type == 'index' %}
     <a class="wf-mark" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">{{ mark }}</a>
-    <nav aria-label="{{ 'wantify.interface.store' | t }}"><a href="{{ routes.all_products_collection_url }}">{{ 'wantify.interface.shop_all' | t }}</a><a href="#wantify-service">{{ 'wantify.interface.customer_care' | t }}</a></nav>
+    <nav aria-label="{{ 'wantify.interface.store' | t }}">{% if section.settings.menu != blank %}{% for link in section.settings.menu.links limit: 5 %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}{% else %}<a href="{{ routes.all_products_collection_url }}">{{ 'wantify.interface.shop_all' | t }}</a><a href="#wantify-service">{{ 'wantify.interface.customer_care' | t }}</a>{% endif %}</nav>
   {% else %}
-    <span class="wf-mark">{{ mark }}</span>
+    <span class="wf-mark">{{ mark }}</span><a class="wf-help" href="#wantify-service">{{ 'wantify.interface.help' | t }} <span class="wf-inline-arrow" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span></a>
   {% endif %}
 </header>
 
@@ -22,8 +22,12 @@
     {
       "type": "text",
       "id": "notice",
-      "label": "Announcement",
-      "default": "Thoughtful finds for everyday life"
+      "label": "Announcement"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Homepage navigation"
     }
   ]
 }

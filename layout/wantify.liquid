@@ -13,7 +13,13 @@
     {% style %}
       {{ settings.type_body_font | font_face: font_display: 'swap' }}
       {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {% if settings.wf_display != 'theme' %}
+        @font-face { font-family: 'Wantify Editorial'; src: url("{{ 'wantify-editorial.woff2' | asset_url }}") format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+        @font-face { font-family: 'Wantify Editorial'; src: url("{{ 'wantify-editorial-italic.woff2' | asset_url }}") format('woff2'); font-style: italic; font-weight: 400; font-display: swap; }
+      {% endif %}
       :root {
+        --wf-display: {% if settings.wf_display == 'theme' %}var(--wf-heading){% else %}'Wantify Editorial', Georgia, serif{% endif %};
+        --wf-display-weight: {% if settings.wf_display == 'theme' %}var(--wf-heading-weight){% else %}400{% endif %};
         --wf-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
         --wf-heading: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
         --wf-heading-weight: {{ settings.type_header_font.weight }};
@@ -39,7 +45,7 @@
       <script src="{{ 'wantify-purchase.js' | asset_url }}" type="module"></script>
     {% endif %}
   </head>
-  <body class="wf-site">
+  <body class="wf-site wf-page-{{ request.page_type }}">
     <a class="wf-skip" href="#MainContent">{{ 'accessibility.skip_to_text' | t }}</a>
     {% section 'wantify-brand' %}
     <main id="MainContent" tabindex="-1" data-template="{{ template.name }}">{{ content_for_layout }}</main>
